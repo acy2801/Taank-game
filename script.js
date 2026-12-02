@@ -35,26 +35,23 @@ function clickBlackHole(event) {
     game.totalMolesEarned += game.clickPower;
     
     if (event) {
+        // Prevent default touch behaviors that cause double-firing
+        if (event.cancelable) event.preventDefault();
+
         const float = document.createElement('div');
         float.className = 'floating-text';
         float.innerText = `+${formatNumber(game.clickPower)}`;
         
-        // Handle both mouse and touch event coordinates
-        let clientX = event.clientX;
-        let clientY = event.clientY;
-        if (event.touches && event.touches.length > 0) {
-            clientX = event.touches[0].clientX;
-            clientY = event.touches[0].clientY;
-        }
-
-        float.style.left = `${clientX - 10}px`;
-        float.style.top = `${clientY - 20}px`;
+        // Pointer events standardize X and Y for both touch and mouse
+        float.style.left = `${event.clientX - 10}px`;
+        float.style.top = `${event.clientY - 20}px`;
         document.body.appendChild(float);
         
         setTimeout(() => float.remove(), 1000);
     }
     updateUI();
 }
+
 
 function buyBuilding(index) {
     let cost = getBuildingCost(index);
@@ -100,7 +97,7 @@ function spawnGoldenIsotope() {
     const container = document.getElementById('center-panel');
     const isotope = document.createElement('div');
     isotope.className = 'golden-isotope';
-    isotope.innerText = '✨'; 
+    isotope.innerText = '6️⃣7️⃣'; 
     
     const maxX = container.clientWidth - 60;
     const maxY = container.clientHeight - 60;
