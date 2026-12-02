@@ -8,41 +8,44 @@
 </head>
 <body>
     <div id="game-container">
-        <!-- LEFT COLUMN: The Black Hole & Stats -->
+        <!-- LEFT COLUMN: The Store (Moved from right) -->
         <div id="left-panel" class="panel">
+            <h2>Synthesizers</h2>
+            <div id="store-container">
+                <!-- Store items injected via JavaScript -->
+            </div>
+        </div>
+
+        <!-- CENTER COLUMN: Minigames & Upgrades -->
+        <div id="center-panel" class="panel">
+            <h2>Upgrades & Modules</h2>
+            <div id="upgrade-container">
+                <!-- Upgrades injected via JavaScript -->
+            </div>
+            
+            <div id="minigame-container">
+                <p style="color: #666; text-align: center; margin-top: 50px;">[ Minigames Locked ]</p>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: The Black Hole & Stats (Moved from left) -->
+        <div id="right-panel" class="panel">
             <div id="lab-title">My Laboratory</div>
+            
             <div id="moles-display">
                 <span id="moles-count">0</span> Moles
             </div>
             <div id="cps-display">
-                <span id="cps-count">0.0</span> Moles per second
+                <span id="cps-count">0.0</span> Moles / sec
+            </div>
+            <div id="total-tracker">
+                Total Moles Synthesized: <span id="total-moles-count">0</span>
             </div>
             
             <div id="black-hole-container" onclick="clickBlackHole()">
                 <div class="accretion-disk-outer"></div>
                 <div class="accretion-disk-inner"></div>
                 <div class="black-hole"></div>
-            </div>
-        </div>
-
-        <!-- CENTER COLUMN: Minigames & Upgrades (Placeholder) -->
-        <div id="center-panel" class="panel">
-            <h2>Upgrades & Modules</h2>
-            <div id="upgrade-container">
-                <!-- Future upgrades will populate here -->
-                <p style="color: #666; text-align: center; margin-top: 20px;">[ The Quantum Lattice / Upgrades Locked ]</p>
-            </div>
-            <div id="minigame-container">
-                <!-- Future minigames (Pantheon, Petri Dish, etc.) -->
-                <p style="color: #666; text-align: center; margin-top: 50px;">[ Minigames Locked ]</p>
-            </div>
-        </div>
-
-        <!-- RIGHT COLUMN: The Store -->
-        <div id="right-panel" class="panel">
-            <h2>Synthesizers</h2>
-            <div id="store-container">
-                <!-- Store items injected via JavaScript -->
             </div>
         </div>
     </div>
