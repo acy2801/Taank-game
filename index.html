@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reaction Clicker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- LEFT COLUMN: The Black Hole & Stats -->
+        <div id="left-panel" class="panel">
+            <div id="lab-title">My Laboratory</div>
+            <div id="moles-display">
+                <span id="moles-count">0</span> Moles
+            </div>
+            <div id="cps-display">
+                <span id="cps-count">0.0</span> Moles per second
+            </div>
+            
+            <div id="black-hole-container" onclick="clickBlackHole()">
+                <div class="accretion-disk-outer"></div>
+                <div class="accretion-disk-inner"></div>
+                <div class="black-hole"></div>
+            </div>
+        </div>
+
+        <!-- CENTER COLUMN: Minigames & Upgrades (Placeholder) -->
+        <div id="center-panel" class="panel">
+            <h2>Upgrades & Modules</h2>
+            <div id="upgrade-container">
+                <!-- Future upgrades will populate here -->
+                <p style="color: #666; text-align: center; margin-top: 20px;">[ The Quantum Lattice / Upgrades Locked ]</p>
+            </div>
+            <div id="minigame-container">
+                <!-- Future minigames (Pantheon, Petri Dish, etc.) -->
+                <p style="color: #666; text-align: center; margin-top: 50px;">[ Minigames Locked ]</p>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: The Store -->
+        <div id="right-panel" class="panel">
+            <h2>Synthesizers</h2>
+            <div id="store-container">
+                <!-- Store items injected via JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
