@@ -8,16 +8,17 @@
 </head>
 <body>
     <div id="game-container">
-        <!-- LEFT COLUMN: Bigger, Centered Advanced Black Hole -->
+        <!-- LEFT COLUMN -->
         <div id="left-panel" class="panel">
             <div id="lab-title">My Laboratory</div>
             <div id="moles-display"><span id="moles-count">0</span> Moles</div>
             <div id="cps-display"><span id="cps-count">0.0</span> Moles / sec</div>
+            <div id="buff-display" class="hidden"></div>
             
             <div id="black-hole-wrapper">
                 <div id="orbit-container"></div>
                 <!-- The Black Hole -->
-                <div id="black-hole-container" onclick="clickBlackHole(event)">
+                <div id="black-hole-container" onpointerdown="clickBlackHole(event)">
                     <div class="event-horizon-glow"></div>
                     <div class="accretion-disk-outer"></div>
                     <div class="accretion-disk-inner"></div>
@@ -26,44 +27,41 @@
             </div>
         </div>
 
-        <!-- CENTER COLUMN: Space Background, Building Rows & Menus -->
+        <!-- CENTER COLUMN -->
         <div id="center-panel" class="panel">
             <!-- Top Middle Area Buttons -->
             <div id="top-middle-bar" style="position: absolute; top: 10px; z-index: 20; display: flex; gap: 10px; justify-content: center; width: 100%;">
-                <button id="settings-btn" onclick="toggleSettings()" style="padding: 5px 10px; cursor: pointer;">⚙️ Settings</button>
-                <button id="stats-btn" onclick="toggleStats()" style="padding: 5px 10px; cursor: pointer;">📊 Stats</button>
+                <button id="settings-btn" onclick="toggleSettings()" class="top-btn">⚙️ Settings</button>
+                <button id="stats-btn" onclick="toggleStats()" class="top-btn">📊 Stats</button>
+                <button id="spawn-isotope-btn" onclick="spawnGoldenIsotope()" class="top-btn" style="background:#ff8c00;">✨ Spawn Isotope</button>
             </div>
             
-            <!-- Cookie Clicker Style Building Display -->
+            <!-- Horizontal Building Display -->
             <div id="building-display-area">
-                <!-- Rows will be injected here via JS -->
+                <!-- Rows injected here -->
             </div>
 
             <canvas id="space-canvas"></canvas>
 
-            <!-- Hidden Settings Menu -->
+            <!-- Menus -->
             <div id="settings-menu" class="hidden popup-menu">
                 <h3>Settings</h3>
-                <p>Save / Load / Wipe will go here.</p>
+                <p>Save / Load / Wipe to come.</p>
                 <button onclick="toggleSettings()">Close</button>
             </div>
 
-            <!-- Hidden Stats Menu -->
             <div id="stats-menu" class="hidden popup-menu">
                 <h3 style="color: #66fcf1; margin-top: 0; margin-bottom: 5px;">Stats & Upgrades</h3>
                 <div id="total-tracker" style="margin-bottom: 15px; font-weight: bold; font-size: 1.1rem;">
                     Total Synthesized: <br><span id="total-moles-count" style="color: #ff5722; font-size: 1.5rem;">0</span>
                 </div>
-                
                 <div style="color: #fff; font-size: 0.9rem; margin-bottom: 5px;">Unlocked Upgrades:</div>
-                <div id="purchased-upgrades-container">
-                    <!-- Purchased upgrade icons populate here -->
-                </div>
+                <div id="purchased-upgrades-container"></div>
                 <button onclick="toggleStats()">Close</button>
             </div>
         </div>
 
-        <!-- RIGHT COLUMN: Upgrades (Top) + Store (Bottom) -->
+        <!-- RIGHT COLUMN -->
         <div id="right-panel" class="panel">
             <div id="upgrades-section">
                 <h2>Upgrades</h2>
@@ -71,7 +69,15 @@
             </div>
             
             <div id="store-section">
-                <h2>Synthesizers</h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <h2>Synthesizers</h2>
+                    <div id="buy-controls">
+                        <button id="buy-1" class="buy-btn active" onclick="setBuyMode(1)">1</button>
+                        <button id="buy-10" class="buy-btn" onclick="setBuyMode(10)">10</button>
+                        <button id="buy-100" class="buy-btn" onclick="setBuyMode(100)">100</button>
+                        <button id="buy-max" class="buy-btn" onclick="setBuyMode(-1)">Max</button>
+                    </div>
+                </div>
                 <div id="store-container"></div>
             </div>
         </div>
