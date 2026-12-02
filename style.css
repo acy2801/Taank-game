@@ -24,8 +24,9 @@ body {
     flex-direction: column;
 }
 
-#left-panel { width: 30%; border-right: 2px solid #45a29e; position: relative; }
-#center-panel { width: 40%; position: relative; overflow: hidden; background: #000; }
+/* Adjusted Proportions */
+#left-panel { width: 35%; border-right: 2px solid #45a29e; position: relative; }
+#center-panel { width: 35%; position: relative; overflow: hidden; background: #000; }
 #right-panel { width: 30%; border-left: 2px solid #45a29e; overflow-y: auto; }
 
 /* =========================================
@@ -33,12 +34,11 @@ body {
    ========================================= */
 #lab-title { font-size: 2rem; font-weight: bold; color: #66fcf1; margin-bottom: 10px; }
 #moles-display { font-size: 1.5rem; margin-bottom: 5px; }
-#cps-display, #total-tracker { font-size: 1rem; color: #888; }
-
+#cps-display { font-size: 1rem; color: #888; }
 h2, h3, h4 { margin: 0 0 5px 0; }
 
 /* =========================================
-   BLACK HOLE & ORBITS
+   BLACK HOLE & ORBITS (Larger & Centered)
    ========================================= */
 #black-hole-wrapper {
     flex-grow: 1;
@@ -46,57 +46,61 @@ h2, h3, h4 { margin: 0 0 5px 0; }
     justify-content: center;
     align-items: center;
     position: relative;
-    margin-top: 50px;
+    /* Removed top margin to ensure perfect vertical centering */
 }
 
+/* Touch bug fix applied here */
 #black-hole-container {
     position: relative;
-    width: 150px;
-    height: 150px;
+    width: 220px; 
+    height: 220px;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: pointer;
     z-index: 10;
+    touch-action: manipulation; 
+    -webkit-tap-highlight-color: transparent;
 }
 
 .black-hole {
-    width: 80px;
-    height: 80px;
+    width: 120px;
+    height: 120px;
     background: #000;
     border-radius: 50%;
-    box-shadow: 0 0 20px 5px #000;
+    box-shadow: 0 0 30px 10px #000;
     z-index: 5;
 }
 
-.event-horizon-glow {
+/* All decorative rings strictly ignore clicks to fix touch bug */
+.event-horizon-glow, .accretion-disk-inner, .accretion-disk-outer {
+    pointer-events: none;
     position: absolute;
-    width: 100px;
-    height: 100px;
     border-radius: 50%;
-    box-shadow: 0 0 30px 10px #45a29e;
+}
+
+.event-horizon-glow {
+    width: 150px;
+    height: 150px;
+    box-shadow: 0 0 40px 15px #45a29e;
     animation: pulse 3s infinite alternate;
 }
 
-.accretion-disk-inner, .accretion-disk-outer {
-    position: absolute;
-    border-radius: 50%;
-    border: 2px solid transparent;
-}
-
 .accretion-disk-inner {
-    width: 140px;
-    height: 140px;
-    border-top: 3px solid #66fcf1;
-    border-bottom: 3px solid #45a29e;
+    width: 200px;
+    height: 200px;
+    border: 2px solid transparent;
+    border-top: 4px solid #66fcf1;
+    border-bottom: 4px solid #45a29e;
     animation: spin 2s linear infinite;
 }
 
 .accretion-disk-outer {
-    width: 180px;
-    height: 180px;
-    border-left: 2px solid rgba(102, 252, 241, 0.5);
-    border-right: 2px solid rgba(69, 162, 158, 0.5);
+    width: 260px;
+    height: 260px;
+    border: 2px solid transparent;
+    border-left: 3px solid rgba(102, 252, 241, 0.5);
+    border-right: 3px solid rgba(69, 162, 158, 0.5);
     animation: spin-reverse 4s linear infinite;
 }
 
@@ -104,11 +108,10 @@ h2, h3, h4 { margin: 0 0 5px 0; }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 @keyframes spin-reverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
 
-/* TOUCH BUG FIX: Prevent orbits from blocking clicks */
+/* Pipette Orbits */
 #orbit-container, .orbit-ring, .orbit-item {
     pointer-events: none;
 }
-
 #orbit-container {
     position: absolute;
     width: 100%;
@@ -117,16 +120,49 @@ h2, h3, h4 { margin: 0 0 5px 0; }
     justify-content: center;
     align-items: center;
 }
-
 .orbit-ring {
     position: absolute;
     border-radius: 50%;
     animation: spin linear infinite;
 }
-
 .orbit-item {
     position: absolute;
-    font-size: 1.5rem;
+    font-size: 1.8rem;
+}
+
+/* =========================================
+   CENTER PANEL BUILDING DISPLAYS
+   ========================================= */
+#building-display-area {
+    position: absolute;
+    top: 60px; /* Below settings buttons */
+    left: 0;
+    width: 100%;
+    height: calc(100% - 60px);
+    z-index: 5;
+    padding: 20px;
+    box-sizing: border-box;
+    pointer-events: none; /* Let clicks pass through to Golden Isotope */
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    overflow-y: auto;
+}
+
+.building-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: rgba(31, 40, 51, 0.5);
+    padding: 10px;
+    border-radius: 8px;
+    border-left: 4px solid #45a29e;
+}
+
+.building-emoji {
+    font-size: 1.8rem;
+    filter: drop-shadow(0 0 5px rgba(102, 252, 241, 0.3));
+    animation: float-wobble 4s ease-in-out infinite alternate;
 }
 
 /* =========================================
@@ -147,11 +183,10 @@ h2, h3, h4 { margin: 0 0 5px 0; }
 .affordable { cursor: pointer; }
 .affordable:hover { background: #2b3a4a; transform: scale(1.02); }
 .locked { opacity: 0.4; cursor: not-allowed; filter: grayscale(100%); }
-
 .item-count { font-size: 2rem; font-weight: bold; color: #66fcf1; }
 
 /* =========================================
-   CENTER PANEL CANVAS (SPACE)
+   SPACE CANVAS
    ========================================= */
 #space-canvas {
     position: absolute;
@@ -199,7 +234,6 @@ h2, h3, h4 { margin: 0 0 5px 0; }
     flex-wrap: wrap;
     gap: 5px;
     justify-content: center;
-    margin-bottom: 15px;
 }
 
 .purchased-icon {
