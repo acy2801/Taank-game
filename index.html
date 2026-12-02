@@ -1,5 +1,5 @@
-<!DOCTYPE html> 
-<html lang="en"> 
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,16 +8,15 @@
 </head>
 <body>
     <div id="game-container">
-        <!-- LEFT COLUMN: Bigger, Stats & Advanced Black Hole -->
+        <!-- LEFT COLUMN: Bigger, Centered Advanced Black Hole -->
         <div id="left-panel" class="panel">
             <div id="lab-title">My Laboratory</div>
             <div id="moles-display"><span id="moles-count">0</span> Moles</div>
             <div id="cps-display"><span id="cps-count">0.0</span> Moles / sec</div>
-            <div id="total-tracker">Total Synthesized: <span id="total-moles-count">0</span></div>
             
             <div id="black-hole-wrapper">
                 <div id="orbit-container"></div>
-                <!-- Added 'event' argument to track mouse coordinates -->
+                <!-- The Black Hole -->
                 <div id="black-hole-container" onclick="clickBlackHole(event)">
                     <div class="event-horizon-glow"></div>
                     <div class="accretion-disk-outer"></div>
@@ -27,32 +26,42 @@
             </div>
         </div>
 
-        <!-- CENTER COLUMN: Space Background, Settings & Stats -->
-<div id="center-panel" class="panel">
-    <!-- Top Middle Area Buttons -->
-    <div id="top-middle-bar" style="position: absolute; top: 10px; z-index: 20; display: flex; gap: 10px; justify-content: center; width: 100%;">
-        <button id="settings-btn" onclick="toggleSettings()" style="padding: 5px 10px; cursor: pointer;">⚙️ Settings</button>
-        <button id="stats-btn" onclick="toggleStats()" style="padding: 5px 10px; cursor: pointer;">📊 Stats</button>
-    </div>
-    
-    <canvas id="space-canvas"></canvas>
+        <!-- CENTER COLUMN: Space Background, Building Rows & Menus -->
+        <div id="center-panel" class="panel">
+            <!-- Top Middle Area Buttons -->
+            <div id="top-middle-bar" style="position: absolute; top: 10px; z-index: 20; display: flex; gap: 10px; justify-content: center; width: 100%;">
+                <button id="settings-btn" onclick="toggleSettings()" style="padding: 5px 10px; cursor: pointer;">⚙️ Settings</button>
+                <button id="stats-btn" onclick="toggleStats()" style="padding: 5px 10px; cursor: pointer;">📊 Stats</button>
+            </div>
+            
+            <!-- Cookie Clicker Style Building Display -->
+            <div id="building-display-area">
+                <!-- Rows will be injected here via JS -->
+            </div>
 
-    <!-- Hidden Settings Menu -->
-    <div id="settings-menu" class="hidden popup-menu">
-        <h3>Settings</h3>
-        <p>Save / Load / Wipe will go here.</p>
-        <button onclick="toggleSettings()">Close</button>
-    </div>
+            <canvas id="space-canvas"></canvas>
 
-    <!-- Hidden Stats Menu -->
-    <div id="stats-menu" class="hidden popup-menu">
-        <h3 style="color: #66fcf1; margin-top: 0;">Stats & Upgrades</h3>
-        <div id="purchased-upgrades-container" style="display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 15px;">
-            <!-- Purchased upgrade icons populate here -->
+            <!-- Hidden Settings Menu -->
+            <div id="settings-menu" class="hidden popup-menu">
+                <h3>Settings</h3>
+                <p>Save / Load / Wipe will go here.</p>
+                <button onclick="toggleSettings()">Close</button>
+            </div>
+
+            <!-- Hidden Stats Menu -->
+            <div id="stats-menu" class="hidden popup-menu">
+                <h3 style="color: #66fcf1; margin-top: 0; margin-bottom: 5px;">Stats & Upgrades</h3>
+                <div id="total-tracker" style="margin-bottom: 15px; font-weight: bold; font-size: 1.1rem;">
+                    Total Synthesized: <br><span id="total-moles-count" style="color: #ff5722; font-size: 1.5rem;">0</span>
+                </div>
+                
+                <div style="color: #fff; font-size: 0.9rem; margin-bottom: 5px;">Unlocked Upgrades:</div>
+                <div id="purchased-upgrades-container">
+                    <!-- Purchased upgrade icons populate here -->
+                </div>
+                <button onclick="toggleStats()">Close</button>
+            </div>
         </div>
-        <button onclick="toggleStats()">Close</button>
-    </div>
-</div>
 
         <!-- RIGHT COLUMN: Upgrades (Top) + Store (Bottom) -->
         <div id="right-panel" class="panel">
