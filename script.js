@@ -11,10 +11,8 @@ let game = {
         { id: 'vat', name: 'Hydroponic Vat', baseCost: 100000, cps: 47, owned: 0, visual: '🦠' }
     ],
     upgrades: [
-        // Click Upgrades
         { id: 'u1', name: 'Ergonomic Clicking', cost: 500, desc: 'Clicking is x2 efficient.', purchased: false, req: () => game.totalMolesEarned >= 100, visual: '🖱️' },
         { id: 'u2', name: 'Ambidextrous Setup', cost: 5000, desc: 'Clicking is x2 efficient.', purchased: false, req: () => game.totalMolesEarned >= 1000, visual: '🖱️' },
-        // Building Upgrades (Costs ~10x base building cost, unlocks at 1 building)
         { id: 'u3', name: 'Silicon Tips', cost: 500, desc: 'Pipettes are x2 efficient.', purchased: false, req: () => game.buildings[0].owned >= 1, visual: '🧪' },
         { id: 'u4', name: 'Espresso Machines', cost: 5000, desc: 'Interns are x2 efficient.', purchased: false, req: () => game.buildings[1].owned >= 1, visual: '☕' },
         { id: 'u5', name: 'Plasma Blue Flame', cost: 75000, desc: 'Bunsens are x2 efficient.', purchased: false, req: () => game.buildings[2].owned >= 1, visual: '🔥' }
@@ -36,17 +34,23 @@ function clickBlackHole(event) {
     game.moles += game.clickPower;
     game.totalMolesEarned += game.clickPower;
     
-    // Floating Text Creation
     if (event) {
         const float = document.createElement('div');
         float.className = 'floating-text';
         float.innerText = `+${formatNumber(game.clickPower)}`;
-        // Offset slightly so it spawns right at the cursor
-        float.style.left = `${event.clientX - 10}px`;
-        float.style.top = `${event.clientY - 20}px`;
+        
+        // Handle both mouse and touch event coordinates
+        let clientX = event.clientX;
+        let clientY = event.clientY;
+        if (event.touches && event.touches.length > 0) {
+            clientX = event.touches[0].clientX;
+            clientY = event.touches[0].clientY;
+        }
+
+        float.style.left = `${clientX - 10}px`;
+        float.style.top = `${clientY - 20}px`;
         document.body.appendChild(float);
         
-        // Remove element after animation completes (1 second)
         setTimeout(() => float.remove(), 1000);
     }
     updateUI();
@@ -54,10 +58,18 @@ function clickBlackHole(event) {
 
 function buyBuilding(index) {
     let cost = getBuildingCost(index);
+    let b = game.buildings[index];
     if (game.moles >= cost) {
         game.moles -= cost;
-        game.buildings[index].owned++;
-        addOrbitVisual(game.buildings[index].visual);
+        b.owned++;
+        
+        // Distribute visuals based on building type
+        if (b.id === 'pipette') {
+            addOrbitVisual(b.visual);
+        } else {
+            addCenterVisual(b.id, b.visual);
+        }
+        
         renderStore();
         renderUpgrades();
         updateUI();
@@ -70,7 +82,6 @@ function buyUpgrade(index) {
         game.moles -= u.cost;
         u.purchased = true;
         
-        // Apply logic
         if (u.id === 'u1' || u.id === 'u2') game.clickPower *= 2;
         if (u.id === 'u3') game.buildings[0].cps *= 2;
         if (u.id === 'u4') game.buildings[1].cps *= 2;
@@ -83,32 +94,28 @@ function buyUpgrade(index) {
 }
 
 // ---------------------------
-// GOLDEN ISOTOPE (Test Spawn)
+// GOLDEN ISOTOPE
 // ---------------------------
 function spawnGoldenIsotope() {
     const container = document.getElementById('center-panel');
     const isotope = document.createElement('div');
     isotope.className = 'golden-isotope';
-    isotope.innerText = '✨'; // Visual placeholder for the Isotope
+    isotope.innerText = '✨'; 
     
-    // Spawn within safe bounds of the center panel
     const maxX = container.clientWidth - 60;
     const maxY = container.clientHeight - 60;
     isotope.style.left = `${Math.max(20, Math.random() * maxX)}px`;
-    isotope.style.top = `${Math.max(100, Math.random() * maxY)}px`; // Keep it below settings bar
+    isotope.style.top = `${Math.max(100, Math.random() * maxY)}px`; 
     
     isotope.onclick = function(e) {
-        // Stop click from bleeding through to canvas
         e.stopPropagation(); 
         
-        // Reward: 15 minutes of CpS OR a chunk based on click power (whichever is higher)
         let reward = Math.max(game.clickPower * 100, getTotalCpS() * 60 * 15);
-        if (reward === 0) reward = 500; // Base failsafe if CpS and Click Power are 0
+        if (reward === 0) reward = 500; 
         
         game.moles += reward;
         game.totalMolesEarned += reward;
         
-        // Golden Floating Text
         const float = document.createElement('div');
         float.className = 'floating-text golden-text';
         float.innerText = `+${formatNumber(reward)}`;
@@ -122,16 +129,9 @@ function spawnGoldenIsotope() {
     };
     
     container.appendChild(isotope);
-    
-    // Despawn after 13 seconds if not clicked
-    setTimeout(() => {
-        if (document.body.contains(isotope)) isotope.remove();
-    }, 13000);
+    setTimeout(() => { if (document.body.contains(isotope)) isotope.remove(); }, 13000);
 }
-
-// TEMPORARY: Spawn Golden Isotope every 15 seconds for testing
 setInterval(spawnGoldenIsotope, 15000);
-
 
 // ---------------------------
 // UI & RENDERING
@@ -174,14 +174,12 @@ function renderUpgrades() {
 
     game.upgrades.forEach((u, index) => {
         if (u.purchased) {
-            // Add to Stats Bar if purchased
             let icon = document.createElement('div');
             icon.className = 'purchased-icon';
             icon.title = `${u.name}\n${u.desc}`;
             icon.innerText = u.visual;
             statsContainer.appendChild(icon);
         } else if (u.req()) {
-            // Show in Shop if requirements met and not purchased
             let isAffordable = game.moles >= u.cost;
             let upDiv = document.createElement('div');
             upDiv.className = `upgrade-item ${isAffordable ? 'affordable' : 'locked'}`;
@@ -204,28 +202,20 @@ function updateUI() {
     renderUpgrades();
 }
 
-function toggleSettings() {
-    const menu = document.getElementById('settings-menu');
-    menu.classList.toggle('hidden');
-}
-
 function toggleStats() {
     const menu = document.getElementById('stats-menu');
-    // Close settings if it's open to prevent overlap
     document.getElementById('settings-menu').classList.add('hidden');
     menu.classList.toggle('hidden');
 }
 
-// Update the existing toggleSettings to close stats if open
 function toggleSettings() {
     const menu = document.getElementById('settings-menu');
     document.getElementById('stats-menu').classList.add('hidden');
     menu.classList.toggle('hidden');
 }
 
-
 // ---------------------------
-// VISUAL EFFECTS (Orbits & Space)
+// VISUAL EFFECTS (Orbits & Grids)
 // ---------------------------
 function addOrbitVisual(emojiOrImage) {
     const orbitContainer = document.getElementById('orbit-container');
@@ -234,7 +224,8 @@ function addOrbitVisual(emojiOrImage) {
     
     const orbitDuration = 10 + Math.random() * 20; 
     const startAngle = Math.random() * 360;
-    const distance = 160 + Math.random() * 60; 
+    // Increased orbit distance to account for bigger black hole
+    const distance = 220 + Math.random() * 60; 
 
     ring.style.animationDuration = `${orbitDuration}s`;
     ring.style.transform = `rotate(${startAngle}deg)`;
@@ -248,6 +239,29 @@ function addOrbitVisual(emojiOrImage) {
     orbitContainer.appendChild(ring);
 }
 
+function addCenterVisual(id, visual) {
+    const area = document.getElementById('building-display-area');
+    let row = document.getElementById(`row-${id}`);
+    
+    // Create a new row if this is the first building of this type
+    if (!row) {
+        row = document.createElement('div');
+        row.id = `row-${id}`;
+        row.className = 'building-row';
+        area.appendChild(row);
+    }
+    
+    let item = document.createElement('div');
+    item.className = 'building-emoji';
+    item.innerText = visual;
+    // Slight random rotation for variety
+    item.style.transform = `rotate(${(Math.random() - 0.5) * 30}deg)`;
+    row.appendChild(item);
+}
+
+// ---------------------------
+// SPACE CANVAS SETUP
+// ---------------------------
 const canvas = document.getElementById('space-canvas');
 const ctx = canvas.getContext('2d');
 let stars = [], meteors = [];
