@@ -6,7 +6,7 @@ let game = {
     costScalingMultiplier: 1.20,
     buildings: [
         { id: 'pipette', name: 'Auto-Pipette', baseCost: 50, cps: 0.1, owned: 0, visual: '🧪' },
-        { id: 'interns', name: 'Caffeinated Interns', baseCost: 500, cps: 1, owned: 0, visual: '☕' },
+        { id: 'interns', name: 'Sleep Deprived Interns', baseCost: 500, cps: 1, owned: 0, visual: '☕' },
         { id: 'bunsen', name: 'Bunsen Array', baseCost: 7500, cps: 8, owned: 0, visual: '🔥' },
         { id: 'vat', name: 'Hydroponic Vat', baseCost: 100000, cps: 47, owned: 0, visual: '🦠' }
     ],
