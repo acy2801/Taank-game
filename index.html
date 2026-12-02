@@ -8,44 +8,54 @@
 </head>
 <body>
     <div id="game-container">
-        <!-- LEFT COLUMN: The Store (Moved from right) -->
+        <!-- LEFT COLUMN: Bigger, Stats & Advanced Black Hole -->
         <div id="left-panel" class="panel">
-            <h2>Synthesizers</h2>
-            <div id="store-container">
-                <!-- Store items injected via JavaScript -->
-            </div>
-        </div>
-
-        <!-- CENTER COLUMN: Minigames & Upgrades -->
-        <div id="center-panel" class="panel">
-            <h2>Upgrades & Modules</h2>
-            <div id="upgrade-container">
-                <!-- Upgrades injected via JavaScript -->
-            </div>
-            
-            <div id="minigame-container">
-                <p style="color: #666; text-align: center; margin-top: 50px;">[ Minigames Locked ]</p>
-            </div>
-        </div>
-
-        <!-- RIGHT COLUMN: The Black Hole & Stats (Moved from left) -->
-        <div id="right-panel" class="panel">
             <div id="lab-title">My Laboratory</div>
+            <div id="moles-display"><span id="moles-count">0</span> Moles</div>
+            <div id="cps-display"><span id="cps-count">0.0</span> Moles / sec</div>
+            <div id="total-tracker">Total Synthesized: <span id="total-moles-count">0</span></div>
             
-            <div id="moles-display">
-                <span id="moles-count">0</span> Moles
+            <div id="black-hole-wrapper">
+                <div id="orbit-container">
+                    <!-- Purchased buildings will populate here and orbit -->
+                </div>
+                <div id="black-hole-container" onclick="clickBlackHole()">
+                    <div class="event-horizon-glow"></div>
+                    <div class="accretion-disk-outer"></div>
+                    <div class="accretion-disk-inner"></div>
+                    <div class="black-hole"></div>
+                </div>
             </div>
-            <div id="cps-display">
-                <span id="cps-count">0.0</span> Moles / sec
-            </div>
-            <div id="total-tracker">
-                Total Moles Synthesized: <span id="total-moles-count">0</span>
+        </div>
+
+        <!-- CENTER COLUMN: Space Background & Settings -->
+        <div id="center-panel" class="panel">
+            <!-- Settings / Top Middle Area -->
+            <div id="top-middle-bar">
+                <button id="settings-btn" onclick="toggleSettings()">⚙️ Settings</button>
             </div>
             
-            <div id="black-hole-container" onclick="clickBlackHole()">
-                <div class="accretion-disk-outer"></div>
-                <div class="accretion-disk-inner"></div>
-                <div class="black-hole"></div>
+            <!-- Dynamic Canvas for Stars, Galaxies, and Meteors -->
+            <canvas id="space-canvas"></canvas>
+
+            <!-- Hidden settings menu -->
+            <div id="settings-menu" class="hidden">
+                <h3>Settings</h3>
+                <p>Save / Load / Wipe will go here.</p>
+                <button onclick="toggleSettings()">Close</button>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Upgrades (Top) + Store (Bottom) -->
+        <div id="right-panel" class="panel">
+            <div id="upgrades-section">
+                <h2>Upgrades</h2>
+                <div id="upgrade-container"></div>
+            </div>
+            
+            <div id="store-section">
+                <h2>Synthesizers</h2>
+                <div id="store-container"></div>
             </div>
         </div>
     </div>
