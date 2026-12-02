@@ -1,72 +1,127 @@
 // Game State
 let game = {
-    moles: 0, 
+    moles: 0,
     totalMolesEarned: 0,
     clickPower: 1,
-    costScalingMultiplier: 1.20,
+    costScalingMultiplier: 1.15, // Standardized scaling
+    buyMode: 1, // 1, 10, 100, or -1 (Max)
+    buffs: {
+        frenzy: 1,
+        clickFrenzy: 1
+    },
     buildings: [
-        { id: 'pipette', name: 'Auto-Pipette', baseCost: 50, cps: 0.1, owned: 0, visual: '🧪' },
-        { id: 'interns', name: 'Sleep Deprived Interns', baseCost: 500, cps: 1, owned: 0, visual: '☕' },
-        { id: 'bunsen', name: 'Bunsen Array', baseCost: 7500, cps: 8, owned: 0, visual: '🔥' },
-        { id: 'vat', name: 'Hydroponic Vat', baseCost: 100000, cps: 47, owned: 0, visual: '🦠' }
+        { id: 'pipette', name: 'Auto-Pipette', baseCost: 15, cps: 0.1, owned: 0, visual: '🧪' },
+        { id: 'interns', name: 'Caffeinated Interns', baseCost: 100, cps: 1, owned: 0, visual: '☕' },
+        { id: 'bunsen', name: 'Bunsen Array', baseCost: 1100, cps: 8, owned: 0, visual: '🔥' },
+        { id: 'vat', name: 'Hydroponic Vat', baseCost: 12000, cps: 47, owned: 0, visual: '🦠' },
+        { id: 'centrifuge', name: 'Centrifuge', baseCost: 130000, cps: 260, owned: 0, visual: '⚙️' },
+        { id: 'accelerator', name: 'Particle Accelerator', baseCost: 1400000, cps: 1400, owned: 0, visual: '⚛️' },
+        { id: 'quantum', name: 'Quantum Synthesizer', baseCost: 20000000, cps: 7800, owned: 0, visual: '🌌' },
+        { id: 'dyson', name: 'Dyson Swarm', baseCost: 330000000, cps: 44000, owned: 0, visual: '☀️' }
     ],
     upgrades: [
+        // Click Upgrades
         { id: 'u1', name: 'Ergonomic Clicking', cost: 500, desc: 'Clicking is x2 efficient.', purchased: false, req: () => game.totalMolesEarned >= 100, visual: '🖱️' },
         { id: 'u2', name: 'Ambidextrous Setup', cost: 5000, desc: 'Clicking is x2 efficient.', purchased: false, req: () => game.totalMolesEarned >= 1000, visual: '🖱️' },
-        { id: 'u3', name: 'Silicon Tips', cost: 500, desc: 'Pipettes are x2 efficient.', purchased: false, req: () => game.buildings[0].owned >= 1, visual: '🧪' },
-        { id: 'u4', name: 'Espresso Machines', cost: 5000, desc: 'Interns are x2 efficient.', purchased: false, req: () => game.buildings[1].owned >= 1, visual: '☕' },
-        { id: 'u5', name: 'Plasma Blue Flame', cost: 75000, desc: 'Bunsens are x2 efficient.', purchased: false, req: () => game.buildings[2].owned >= 1, visual: '🔥' }
+        { id: 'u_mouse3', name: 'Macro Programming', cost: 50000, desc: 'Clicking is x2 efficient.', purchased: false, req: () => game.totalMolesEarned >= 10000, visual: '🖱️' },
+        
+        // Building Upgrades
+        { id: 'u3', name: 'Silicon Tips', cost: 150, desc: 'Pipettes are x2 efficient.', purchased: false, req: () => game.buildings[0].owned >= 1, visual: '🧪' },
+        { id: 'u_pip2', name: 'Multi-Channel Pipettes', cost: 1500, desc: 'Pipettes are x2 efficient.', purchased: false, req: () => game.buildings[0].owned >= 10, visual: '🧪' },
+        { id: 'u4', name: 'Espresso Machines', cost: 1000, desc: 'Interns are x2 efficient.', purchased: false, req: () => game.buildings[1].owned >= 1, visual: '☕' },
+        { id: 'u_int2', name: 'Unpaid Overtime', cost: 10000, desc: 'Interns are x2 efficient.', purchased: false, req: () => game.buildings[1].owned >= 10, visual: '☕' },
+        { id: 'u5', name: 'Plasma Blue Flame', cost: 11000, desc: 'Bunsens are x2 efficient.', purchased: false, req: () => game.buildings[2].owned >= 1, visual: '🔥' },
+        { id: 'u_bun2', name: 'Methane Gas Lines', cost: 110000, desc: 'Bunsens are x2 efficient.', purchased: false, req: () => game.buildings[2].owned >= 10, visual: '🔥' },
+        { id: 'u6', name: 'Nutrient Mix V2', cost: 120000, desc: 'Vats are x2 efficient.', purchased: false, req: () => game.buildings[3].owned >= 1, visual: '🦠' },
+        { id: 'u7', name: 'Carbon Fiber Rotors', cost: 1300000, desc: 'Centrifuges are x2 efficient.', purchased: false, req: () => game.buildings[4].owned >= 1, visual: '⚙️' },
+        { id: 'u8', name: 'Superconducting Magnets', cost: 14000000, desc: 'Accelerators are x2 efficient.', purchased: false, req: () => game.buildings[5].owned >= 1, visual: '⚛️' },
+        { id: 'u9', name: 'Entanglement Field', cost: 200000000, desc: 'Quantum Synthesizers x2.', purchased: false, req: () => game.buildings[6].owned >= 1, visual: '🌌' },
+        { id: 'u10', name: 'Solar Sails', cost: 3300000000, desc: 'Dyson Swarms x2.', purchased: false, req: () => game.buildings[7].owned >= 1, visual: '☀️' }
     ]
 };
 
-function getBuildingCost(index) {
-    return Math.floor(game.buildings[index].baseCost * Math.pow(game.costScalingMultiplier, game.buildings[index].owned));
+// ---------------------------
+// MATH & COST LOGIC
+// ---------------------------
+function getBaseCpS() {
+    return game.buildings.reduce((total, b) => total + (b.cps * b.owned), 0);
 }
 
 function getTotalCpS() {
-    return game.buildings.reduce((total, b) => total + (b.cps * b.owned), 0);
+    return getBaseCpS() * game.buffs.frenzy;
 }
+
+function setBuyMode(mode) {
+    game.buyMode = mode;
+    document.querySelectorAll('.buy-btn').forEach(btn => btn.classList.remove('active'));
+    
+    if(mode === 1) document.getElementById('buy-1').classList.add('active');
+    if(mode === 10) document.getElementById('buy-10').classList.add('active');
+    if(mode === 100) document.getElementById('buy-100').classList.add('active');
+    if(mode === -1) document.getElementById('buy-max').classList.add('active');
+    
+    renderStore();
+}
+
+function getPurchaseInfo(index) {
+    let b = game.buildings[index];
+    let amount = game.buyMode;
+    let R = game.costScalingMultiplier;
+    let k = b.owned;
+
+    // Calculate Max Affordable
+    if (amount === -1) {
+        let maxN = Math.floor(Math.log((game.moles * (R - 1)) / (b.baseCost * Math.pow(R, k)) + 1) / Math.log(R));
+        amount = maxN > 0 ? maxN : 1; 
+    }
+
+    // Cumulative Cost Formula
+    let cost = amount === 1 
+        ? b.baseCost * Math.pow(R, k) 
+        : b.baseCost * Math.pow(R, k) * (Math.pow(R, amount) - 1) / (R - 1);
+
+    return { amount: amount, cost: Math.ceil(cost) };
+}
+
 
 // ---------------------------
 // CORE INTERACTIONS
 // ---------------------------
 function clickBlackHole(event) {
-    game.moles += game.clickPower;
-    game.totalMolesEarned += game.clickPower;
+    if (event && event.cancelable) event.preventDefault();
+
+    let clickYield = game.clickPower * game.buffs.clickFrenzy;
+    game.moles += clickYield;
+    game.totalMolesEarned += clickYield;
     
     if (event) {
-        // Prevent default touch behaviors that cause double-firing
-        if (event.cancelable) event.preventDefault();
-
         const float = document.createElement('div');
         float.className = 'floating-text';
-        float.innerText = `+${formatNumber(game.clickPower)}`;
-        
-        // Pointer events standardize X and Y for both touch and mouse
+        float.innerText = `+${formatNumber(clickYield)}`;
         float.style.left = `${event.clientX - 10}px`;
         float.style.top = `${event.clientY - 20}px`;
         document.body.appendChild(float);
-        
         setTimeout(() => float.remove(), 1000);
     }
     updateUI();
 }
 
-
 function buyBuilding(index) {
-    let cost = getBuildingCost(index);
+    let info = getPurchaseInfo(index);
     let b = game.buildings[index];
-    if (game.moles >= cost) {
-        game.moles -= cost;
-        b.owned++;
+    
+    // Only buy if we can afford the full chunk
+    if (game.moles >= info.cost && info.amount > 0 && !(game.buyMode === -1 && game.moles < info.cost)) {
+        game.moles -= info.cost;
         
-        // Distribute visuals based on building type
-        if (b.id === 'pipette') {
-            addOrbitVisual(b.visual);
-        } else {
-            addCenterVisual(b.id, b.visual);
+        // Add visuals (Cap visual appending at 100 at a time to prevent lag spikes on huge max buys)
+        let visualsToAdd = Math.min(info.amount, 100); 
+        for(let i = 0; i < visualsToAdd; i++){
+            if (b.id === 'pipette') addOrbitVisual(b.visual);
+            else addCenterVisual(b.id, b.visual);
         }
         
+        b.owned += info.amount;
         renderStore();
         renderUpgrades();
         updateUI();
@@ -79,47 +134,67 @@ function buyUpgrade(index) {
         game.moles -= u.cost;
         u.purchased = true;
         
-        if (u.id === 'u1' || u.id === 'u2') game.clickPower *= 2;
-        if (u.id === 'u3') game.buildings[0].cps *= 2;
-        if (u.id === 'u4') game.buildings[1].cps *= 2;
-        if (u.id === 'u5') game.buildings[2].cps *= 2;
+        if (u.id.includes('u1') || u.id.includes('u2') || u.id.includes('u_mouse')) game.clickPower *= 2;
+        if (u.id === 'u3' || u.id === 'u_pip2') game.buildings[0].cps *= 2;
+        if (u.id === 'u4' || u.id === 'u_int2') game.buildings[1].cps *= 2;
+        if (u.id === 'u5' || u.id === 'u_bun2') game.buildings[2].cps *= 2;
+        if (u.id === 'u6') game.buildings[3].cps *= 2;
+        if (u.id === 'u7') game.buildings[4].cps *= 2;
+        if (u.id === 'u8') game.buildings[5].cps *= 2;
+        if (u.id === 'u9') game.buildings[6].cps *= 2;
+        if (u.id === 'u10') game.buildings[7].cps *= 2;
         
         renderUpgrades();
-        renderStore();
         updateUI();
     }
 }
 
 // ---------------------------
-// GOLDEN ISOTOPE
+// GOLDEN ISOTOPES
 // ---------------------------
 function spawnGoldenIsotope() {
     const container = document.getElementById('center-panel');
     const isotope = document.createElement('div');
     isotope.className = 'golden-isotope';
-    isotope.innerText = '6️⃣7️⃣'; 
+    isotope.innerText = '✨'; 
     
-    const maxX = container.clientWidth - 60;
-    const maxY = container.clientHeight - 60;
+    const maxX = container.clientWidth - 80;
+    const maxY = container.clientHeight - 80;
     isotope.style.left = `${Math.max(20, Math.random() * maxX)}px`;
     isotope.style.top = `${Math.max(100, Math.random() * maxY)}px`; 
     
-    isotope.onclick = function(e) {
+    isotope.onpointerdown = function(e) {
         e.stopPropagation(); 
-        
-        let reward = Math.max(game.clickPower * 100, getTotalCpS() * 60 * 15);
-        if (reward === 0) reward = 500; 
-        
-        game.moles += reward;
-        game.totalMolesEarned += reward;
+        let roll = Math.random();
+        let floatText = "";
+
+        if (roll < 0.1) {
+            // Click Frenzy (10%)
+            game.buffs.clickFrenzy = 777;
+            floatText = "Click Frenzy! x777 Clicks for 30s!";
+            setTimeout(() => { game.buffs.clickFrenzy = 1; updateUI(); }, 30000);
+        } else if (roll < 0.4) {
+            // Frenzy (30%)
+            game.buffs.frenzy = 5;
+            floatText = "Frenzy! x5 Production for 60s!";
+            setTimeout(() => { game.buffs.frenzy = 1; updateUI(); }, 60000);
+        } else {
+            // Lucky (60%) - 10% of bank, capped at 1hr of base CpS
+            let maxReward = getBaseCpS() * 3600;
+            let reward = Math.max(100, Math.min(game.moles * 0.10, maxReward));
+            
+            game.moles += reward;
+            game.totalMolesEarned += reward;
+            floatText = `Lucky! +${formatNumber(reward)} Moles!`;
+        }
         
         const float = document.createElement('div');
         float.className = 'floating-text golden-text';
-        float.innerText = `+${formatNumber(reward)}`;
-        float.style.left = `${e.clientX}px`;
-        float.style.top = `${e.clientY}px`;
+        float.innerText = floatText;
+        float.style.left = `${e.clientX - 50}px`;
+        float.style.top = `${e.clientY - 20}px`;
         document.body.appendChild(float);
-        setTimeout(() => float.remove(), 1000);
+        setTimeout(() => float.remove(), 2500);
         
         isotope.remove();
         updateUI();
@@ -128,14 +203,15 @@ function spawnGoldenIsotope() {
     container.appendChild(isotope);
     setTimeout(() => { if (document.body.contains(isotope)) isotope.remove(); }, 13000);
 }
-setInterval(spawnGoldenIsotope, 15000);
+// Automatically spawn every 5 minutes (300,000 ms)
+setInterval(spawnGoldenIsotope, 300000);
 
 // ---------------------------
 // UI & RENDERING
 // ---------------------------
 function formatNumber(num) {
     if (num < 1000) return Math.floor(num * 10) / 10;
-    const suffixes = ["", "k", " Million", " Billion", " Trillion"];
+    const suffixes = ["", "k", " Million", " Billion", " Trillion", " Quadrillion"];
     const suffixNum = Math.floor(("" + Math.floor(num)).length / 3);
     let shortValue = parseFloat((suffixNum != 0 ? (num / Math.pow(1000, suffixNum)) : num).toPrecision(3));
     if (shortValue % 1 != 0) shortValue = shortValue.toFixed(1);
@@ -146,15 +222,16 @@ function renderStore() {
     const storeContainer = document.getElementById('store-container');
     storeContainer.innerHTML = '';
     game.buildings.forEach((b, index) => {
-        let cost = getBuildingCost(index);
-        let isAffordable = game.moles >= cost;
+        let info = getPurchaseInfo(index);
+        let isAffordable = game.moles >= info.cost && !(game.buyMode === -1 && game.moles < info.cost);
+        
         let itemDiv = document.createElement('div');
         itemDiv.className = `store-item ${isAffordable ? 'affordable' : 'locked'}`;
         itemDiv.onclick = () => buyBuilding(index);
         itemDiv.innerHTML = `
             <div>
-                <h3 style="color:#fff;">${b.name}</h3>
-                <div style="color:#ff5722; font-weight:bold;">${formatNumber(cost)} Moles</div>
+                <h3 style="color:#fff;">${b.name} <span style="font-size:0.8rem; color:#888;">(+${info.amount})</span></h3>
+                <div style="color:#ff5722; font-weight:bold;">${formatNumber(info.cost)} Moles</div>
             </div>
             <div class="item-count">${b.owned}</div>
         `;
@@ -192,27 +269,33 @@ function updateUI() {
     document.getElementById('total-moles-count').innerText = formatNumber(game.totalMolesEarned);
     document.getElementById('cps-count').innerText = formatNumber(getTotalCpS());
     
-    document.querySelectorAll('.store-item').forEach((item, index) => {
-        if (game.moles >= getBuildingCost(index)) item.classList.replace('locked', 'affordable');
-        else item.classList.replace('affordable', 'locked');
-    });
-    renderUpgrades();
+    // Buff Display
+    const buffDiv = document.getElementById('buff-display');
+    if (game.buffs.frenzy > 1 || game.buffs.clickFrenzy > 1) {
+        buffDiv.classList.remove('hidden');
+        let text = [];
+        if (game.buffs.frenzy > 1) text.push('FRENZY Active!');
+        if (game.buffs.clickFrenzy > 1) text.push('CLICK FRENZY Active!');
+        buffDiv.innerText = text.join(' | ');
+    } else {
+        buffDiv.classList.add('hidden');
+    }
+    
+    renderStore(); // Re-render store to update color locks
 }
 
 function toggleStats() {
-    const menu = document.getElementById('stats-menu');
     document.getElementById('settings-menu').classList.add('hidden');
-    menu.classList.toggle('hidden');
+    document.getElementById('stats-menu').classList.toggle('hidden');
 }
 
 function toggleSettings() {
-    const menu = document.getElementById('settings-menu');
     document.getElementById('stats-menu').classList.add('hidden');
-    menu.classList.toggle('hidden');
+    document.getElementById('settings-menu').classList.toggle('hidden');
 }
 
 // ---------------------------
-// VISUAL EFFECTS (Orbits & Grids)
+// VISUAL EFFECTS
 // ---------------------------
 function addOrbitVisual(emojiOrImage) {
     const orbitContainer = document.getElementById('orbit-container');
@@ -221,8 +304,7 @@ function addOrbitVisual(emojiOrImage) {
     
     const orbitDuration = 10 + Math.random() * 20; 
     const startAngle = Math.random() * 360;
-    // Increased orbit distance to account for bigger black hole
-    const distance = 220 + Math.random() * 60; 
+    const distance = 250 + Math.random() * 80; // Scaled up for larger black hole
 
     ring.style.animationDuration = `${orbitDuration}s`;
     ring.style.transform = `rotate(${startAngle}deg)`;
@@ -240,20 +322,27 @@ function addCenterVisual(id, visual) {
     const area = document.getElementById('building-display-area');
     let row = document.getElementById(`row-${id}`);
     
-    // Create a new row if this is the first building of this type
     if (!row) {
         row = document.createElement('div');
         row.id = `row-${id}`;
         row.className = 'building-row';
+        
+        // Custom background colors for different tiers
+        if (id === 'vat') row.style.background = 'rgba(40, 60, 40, 0.5)';
+        if (id === 'centrifuge') row.style.background = 'rgba(60, 40, 60, 0.5)';
+        if (id === 'accelerator') row.style.background = 'rgba(40, 40, 80, 0.5)';
+        
         area.appendChild(row);
     }
     
     let item = document.createElement('div');
     item.className = 'building-emoji';
     item.innerText = visual;
-    // Slight random rotation for variety
     item.style.transform = `rotate(${(Math.random() - 0.5) * 30}deg)`;
     row.appendChild(item);
+    
+    // Auto scroll row to right when new item is added
+    row.scrollLeft = row.scrollWidth;
 }
 
 // ---------------------------
@@ -262,7 +351,7 @@ function addCenterVisual(id, visual) {
 const canvas = document.getElementById('space-canvas');
 const ctx = canvas.getContext('2d');
 let stars = [], meteors = [];
-const colors = ['rgba(255, 204, 0, 0.1)', 'rgba(255, 51, 51, 0.1)', 'rgba(51, 153, 255, 0.1)', 'rgba(255, 153, 51, 0.1)', 'rgba(255, 102, 204, 0.1)'];
+const colors = ['rgba(255, 204, 0, 0.1)', 'rgba(255, 51, 51, 0.1)', 'rgba(51, 153, 255, 0.1)'];
 
 function resizeCanvas() {
     canvas.width = document.getElementById('center-panel').clientWidth;
@@ -286,20 +375,10 @@ function initSpace() {
 function drawSpace() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     stars.forEach(s => {
-        ctx.beginPath();
-        if(s.r > 1) {
-            let gradient = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 40);
-            gradient.addColorStop(0, s.galaxyColor);
-            gradient.addColorStop(1, 'transparent');
-            ctx.fillStyle = gradient;
-            ctx.arc(s.x, s.y, 40, 0, Math.PI*2);
-            ctx.fill();
-        }
         ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
         ctx.fill();
-        
         s.alpha += (Math.random() - 0.5) * 0.05;
         if(s.alpha < 0) s.alpha = 0;
         if(s.alpha > 1) s.alpha = 1;
