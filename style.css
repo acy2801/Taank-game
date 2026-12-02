@@ -59,9 +59,10 @@ h2, h3, h4 { margin: 0 0 5px 0; }
     align-items: center;
     cursor: pointer;
     z-index: 10;
-    touch-action: manipulation; 
+    touch-action: none; /* Changed from manipulation */
     -webkit-tap-highlight-color: transparent;
 }
+
 
 .black-hole {
     width: 120px;
