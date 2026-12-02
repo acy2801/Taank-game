@@ -1,6 +1,6 @@
 // Game State
 let game = {
-    moles: 0,
+    moles: 0, 
     totalMolesEarned: 0,
     clickPower: 1,
     costScalingMultiplier: 1.20,
