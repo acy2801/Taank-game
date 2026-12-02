@@ -1,0 +1,134 @@
+/* Base Reset and Layout */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #0b0c10;
+    color: #c5c6c7;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden; /* Prevent scrolling for the main dashboard */
+    user-select: none; /* Prevent text highlighting when clicking rapidly */
+}
+
+#game-container {
+    display: grid;
+    grid-template-columns: 300px 1fr 350px;
+    height: 100vh;
+}
+
+.panel {
+    border-right: 1px solid #1f2833;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+#right-panel { border-right: none; border-left: 1px solid #1f2833; }
+
+/* Left Column: Stats & Black Hole */
+#lab-title {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #66fcf1;
+}
+
+#moles-display {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #fff;
+    margin-bottom: 5px;
+    text-shadow: 0 0 10px rgba(102, 252, 241, 0.5);
+}
+
+#cps-display {
+    text-align: center;
+    font-size: 1rem;
+    color: #45a29e;
+    margin-bottom: 50px;
+}
+
+/* The Black Hole CSS Art */
+#black-hole-container {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 0 auto;
+    cursor: pointer;
+    transition: transform 0.05s ease;
+}
+#black-hole-container:active {
+    transform: scale(0.95);
+}
+
+.black-hole {
+    position: absolute;
+    top: 20%; left: 20%; right: 20%; bottom: 20%;
+    background: radial-gradient(circle, #000000 50%, #110526 80%, #300c4e 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 40px #8a2be2, inset 0 0 20px #000;
+    z-index: 3;
+    animation: pulse 3s infinite alternate;
+}
+
+.accretion-disk-inner {
+    position: absolute;
+    top: 5%; left: 5%; right: 5%; bottom: 5%;
+    border: 3px dashed rgba(102, 252, 241, 0.6);
+    border-radius: 50%;
+    z-index: 2;
+    animation: spin 6s linear infinite;
+}
+
+.accretion-disk-outer {
+    position: absolute;
+    top: -5%; left: -5%; right: -5%; bottom: -5%;
+    border: 1px dotted rgba(138, 43, 226, 0.4);
+    border-radius: 50%;
+    z-index: 1;
+    animation: spin-reverse 12s linear infinite;
+    box-shadow: 0 0 50px rgba(138, 43, 226, 0.2);
+}
+
+@keyframes spin { 100% { transform: rotate(360deg); } }
+@keyframes spin-reverse { 100% { transform: rotate(-360deg); } }
+@keyframes pulse {
+    0% { box-shadow: 0 0 30px #8a2be2, inset 0 0 20px #000; }
+    100% { box-shadow: 0 0 60px #45a29e, inset 0 0 30px #000; }
+}
+
+/* Right Column: Store */
+h2 {
+    text-align: center;
+    color: #66fcf1;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #1f2833;
+    padding-bottom: 10px;
+}
+
+.store-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #1f2833;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    border: 1px solid transparent;
+}
+.store-item:hover { background-color: #2a3744; }
+.store-item:active { transform: scale(0.98); }
+.store-item.locked { opacity: 0.5; filter: grayscale(100%); cursor: not-allowed; }
+.store-item.affordable { border-color: #45a29e; }
+
+.item-info h3 { font-size: 1.1rem; color: #fff; margin-bottom: 4px; }
+.item-cost { font-size: 0.9rem; color: #ff5722; font-weight: bold; }
+.item-cps { font-size: 0.8rem; color: #c5c6c7; }
+.item-count { font-size: 1.5rem; color: #66fcf1; font-weight: bold; padding-left: 10px; }
