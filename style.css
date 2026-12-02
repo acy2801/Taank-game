@@ -21,20 +21,46 @@
     100% { transform: translateY(-70px) scale(1.2); opacity: 0; }
 }
 
-/* Stats Bar */
-#top-stats-bar {
-    position: absolute;
-    top: 60px;
-    width: 90%;
-    left: 5%;
-    background: rgba(31, 40, 51, 0.8);
-    border: 1px solid #45a29e;
-    border-radius: 5px;
-    padding: 10px;
-    z-index: 20;
-    display: flex;
-    flex-direction: column;
+/* TOUCH BUG FIX: Prevent orbits from blocking clicks */
+#orbit-container, .orbit-ring, .orbit-item {
+    pointer-events: none; 
 }
+
+/* Reusable Popup Menu Style (Replaces old top-stats-bar) */
+.popup-menu {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(31, 40, 51, 0.95);
+    border: 2px solid #45a29e;
+    border-radius: 8px;
+    padding: 20px;
+    z-index: 100;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+    min-width: 250px;
+}
+
+.popup-menu button {
+    margin-top: 15px;
+    padding: 8px 16px;
+    background: #45a29e;
+    color: #0b0c10;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.popup-menu button:hover {
+    background: #66fcf1;
+}
+
+.hidden {
+    display: none !important;
+}
+
 
 #purchased-upgrades-container {
     display: flex;
