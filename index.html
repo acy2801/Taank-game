@@ -28,28 +28,31 @@
         </div>
 
         <!-- CENTER COLUMN: Space Background, Settings & Stats -->
-        <div id="center-panel" class="panel">
-            <!-- Settings / Top Middle Area -->
-            <div id="top-middle-bar">
-                <button id="settings-btn" onclick="toggleSettings()">⚙️ Settings</button>
-            </div>
+<div id="center-panel" class="panel">
+    <!-- Top Middle Area Buttons -->
+    <div id="top-middle-bar" style="position: absolute; top: 10px; z-index: 20; display: flex; gap: 10px; justify-content: center; width: 100%;">
+        <button id="settings-btn" onclick="toggleSettings()" style="padding: 5px 10px; cursor: pointer;">⚙️ Settings</button>
+        <button id="stats-btn" onclick="toggleStats()" style="padding: 5px 10px; cursor: pointer;">📊 Stats</button>
+    </div>
+    
+    <canvas id="space-canvas"></canvas>
 
-            <!-- New Stats Area -->
-            <div id="top-stats-bar">
-                <div style="color: #66fcf1; font-weight: bold; margin-bottom: 5px;">Stats & Upgrades</div>
-                <div id="purchased-upgrades-container">
-                    <!-- Purchased upgrade icons populate here -->
-                </div>
-            </div>
-            
-            <canvas id="space-canvas"></canvas>
+    <!-- Hidden Settings Menu -->
+    <div id="settings-menu" class="hidden popup-menu">
+        <h3>Settings</h3>
+        <p>Save / Load / Wipe will go here.</p>
+        <button onclick="toggleSettings()">Close</button>
+    </div>
 
-            <div id="settings-menu" class="hidden">
-                <h3>Settings</h3>
-                <p>Save / Load / Wipe will go here.</p>
-                <button onclick="toggleSettings()">Close</button>
-            </div>
+    <!-- Hidden Stats Menu -->
+    <div id="stats-menu" class="hidden popup-menu">
+        <h3 style="color: #66fcf1; margin-top: 0;">Stats & Upgrades</h3>
+        <div id="purchased-upgrades-container" style="display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 15px;">
+            <!-- Purchased upgrade icons populate here -->
         </div>
+        <button onclick="toggleStats()">Close</button>
+    </div>
+</div>
 
         <!-- RIGHT COLUMN: Upgrades (Top) + Store (Bottom) -->
         <div id="right-panel" class="panel">
