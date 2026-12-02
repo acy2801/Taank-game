@@ -5,37 +5,30 @@ let game = {
     clickPower: 1,
     costScalingMultiplier: 1.20,
     buildings: [
-        { id: 'pipette', name: 'Auto-Pipette', baseCost: 50, cps: 0.1, owned: 0 },
-        { id: 'interns', name: 'Caffeinated Interns', baseCost: 500, cps: 1, owned: 0 },
-        { id: 'bunsen', name: 'Bunsen Array', baseCost: 7500, cps: 8, owned: 0 },
-        { id: 'vat', name: 'Hydroponic Vat', baseCost: 100000, cps: 47, owned: 0 }
+        { id: 'pipette', name: 'Auto-Pipette', baseCost: 50, cps: 0.1, owned: 0, visual: '🧪' },
+        { id: 'interns', name: 'Caffeinated Interns', baseCost: 500, cps: 1, owned: 0, visual: '☕' },
+        { id: 'bunsen', name: 'Bunsen Array', baseCost: 7500, cps: 8, owned: 0, visual: '🔥' },
+        { id: 'vat', name: 'Hydroponic Vat', baseCost: 100000, cps: 47, owned: 0, visual: '🦠' }
     ],
     upgrades: [
-        // Click Upgrades
-        { id: 'u1', name: 'Ergonomic Clicking', cost: 250, desc: 'Clicking is twice as efficient.', purchased: false, req: () => game.totalMolesEarned >= 100 },
-        { id: 'u2', name: 'Ambidextrous Setup', cost: 2500, desc: 'Clicking is twice as efficient.', purchased: false, req: () => game.totalMolesEarned >= 1000 },
-        // Building Upgrades
-        { id: 'u3', name: 'Silicon Tips', cost: 500, desc: 'Auto-Pipettes are twice as efficient.', purchased: false, req: () => game.buildings[0].owned >= 1 },
-        { id: 'u4', name: 'Espresso Machines', cost: 5000, desc: 'Caffeinated Interns are twice as efficient.', purchased: false, req: () => game.buildings[1].owned >= 1 }
+        { id: 'u1', name: 'Ergonomic Clicking', cost: 250, desc: 'Clicking is x2 efficient.', purchased: false, req: () => game.totalMolesEarned >= 100 },
+        { id: 'u3', name: 'Silicon Tips', cost: 500, desc: 'Pipettes are x2 efficient.', purchased: false, req: () => game.buildings[0].owned >= 1 }
     ]
 };
 
-// Core Click Function
+// Core Math
+function getBuildingCost(index) {
+    return Math.floor(game.buildings[index].baseCost * Math.pow(game.costScalingMultiplier, game.buildings[index].owned));
+}
+function getTotalCpS() {
+    return game.buildings.reduce((total, b) => total + (b.cps * b.owned), 0);
+}
+
+// Interactions
 function clickBlackHole() {
     game.moles += game.clickPower;
     game.totalMolesEarned += game.clickPower;
     updateUI();
-}
-
-function getBuildingCost(index) {
-    let b = game.buildings[index];
-    return Math.floor(b.baseCost * Math.pow(game.costScalingMultiplier, b.owned));
-}
-
-function getTotalCpS() {
-    let total = 0;
-    game.buildings.forEach(b => total += b.cps * b.owned);
-    return total;
 }
 
 function buyBuilding(index) {
@@ -43,30 +36,50 @@ function buyBuilding(index) {
     if (game.moles >= cost) {
         game.moles -= cost;
         game.buildings[index].owned++;
+        addOrbitVisual(game.buildings[index].visual); // Spawn Visual
         renderStore();
         renderUpgrades();
         updateUI();
     }
 }
 
-// Upgrade Logic
 function buyUpgrade(index) {
     let u = game.upgrades[index];
     if (game.moles >= u.cost && !u.purchased) {
         game.moles -= u.cost;
         u.purchased = true;
-        
-        // Apply upgrade effects
-        if (u.id === 'u1' || u.id === 'u2') game.clickPower *= 2;
+        if (u.id === 'u1') game.clickPower *= 2;
         if (u.id === 'u3') game.buildings[0].cps *= 2;
-        if (u.id === 'u4') game.buildings[1].cps *= 2;
-
-        renderUpgrades(); // Remove purchased upgrade from list
-        renderStore(); // Update store text in case building CpS changed
+        renderUpgrades();
+        renderStore();
         updateUI();
     }
 }
 
+// Orbiting Visuals Logic
+function addOrbitVisual(emojiOrImage) {
+    const orbitContainer = document.getElementById('orbit-container');
+    const ring = document.createElement('div');
+    ring.className = 'orbit-ring';
+    
+    // Randomize orbit properties so they don't overlap perfectly
+    const orbitDuration = 10 + Math.random() * 20; // 10s to 30s
+    const startAngle = Math.random() * 360;
+    const distance = 160 + Math.random() * 60; // Distance from center
+
+    ring.style.animationDuration = `${orbitDuration}s`;
+    ring.style.transform = `rotate(${startAngle}deg)`;
+
+    const item = document.createElement('div');
+    item.className = 'orbit-item';
+    item.innerText = emojiOrImage; // Replace innerText with an <img> tag later
+    item.style.transform = `translate(${distance}px, 0) rotate(-${startAngle}deg)`; // Counter-rotate to stay upright (optional)
+
+    ring.appendChild(item);
+    orbitContainer.appendChild(ring);
+}
+
+// Format & UI
 function formatNumber(num) {
     if (num < 1000) return Math.floor(num * 10) / 10;
     const suffixes = ["", "k", " Million", " Billion", " Trillion"];
@@ -76,24 +89,19 @@ function formatNumber(num) {
     return shortValue + suffixes[suffixNum];
 }
 
-// Render Store UI
 function renderStore() {
     const storeContainer = document.getElementById('store-container');
     storeContainer.innerHTML = '';
-    
     game.buildings.forEach((b, index) => {
-        let currentCost = getBuildingCost(index);
-        let isAffordable = game.moles >= currentCost;
-        
+        let cost = getBuildingCost(index);
+        let isAffordable = game.moles >= cost;
         let itemDiv = document.createElement('div');
         itemDiv.className = `store-item ${isAffordable ? 'affordable' : 'locked'}`;
         itemDiv.onclick = () => buyBuilding(index);
-
         itemDiv.innerHTML = `
-            <div class="item-info">
-                <h3>${b.name}</h3>
-                <div class="item-cost">${formatNumber(currentCost)} Moles</div>
-                <div class="item-cps">+${formatNumber(b.cps)} CpS</div>
+            <div>
+                <h3 style="color:#fff;">${b.name}</h3>
+                <div style="color:#ff5722; font-weight:bold;">${formatNumber(cost)} Moles</div>
             </div>
             <div class="item-count">${b.owned}</div>
         `;
@@ -101,53 +109,118 @@ function renderStore() {
     });
 }
 
-// Render Upgrades UI
 function renderUpgrades() {
     const upgradeContainer = document.getElementById('upgrade-container');
     upgradeContainer.innerHTML = '';
-
     game.upgrades.forEach((u, index) => {
-        // Only show if not purchased AND requirement is met
         if (!u.purchased && u.req()) {
             let isAffordable = game.moles >= u.cost;
             let upDiv = document.createElement('div');
             upDiv.className = `upgrade-item ${isAffordable ? 'affordable' : 'locked'}`;
             upDiv.onclick = () => buyUpgrade(index);
-
-            upDiv.innerHTML = `
-                <div class="upgrade-info">
-                    <h4>${u.name}</h4>
-                    <div class="upgrade-desc">${u.desc}</div>
-                </div>
-                <div class="upgrade-cost">${formatNumber(u.cost)} Moles</div>
-            `;
+            upDiv.innerHTML = `<h4 style="color:#fff">${u.name}</h4><div style="color:#ff5722; align-self:flex-end;">${formatNumber(u.cost)}</div>`;
             upgradeContainer.appendChild(upDiv);
         }
     });
 }
 
-// Real-Time UI Updater
 function updateUI() {
     document.getElementById('moles-count').innerText = formatNumber(game.moles);
     document.getElementById('total-moles-count').innerText = formatNumber(game.totalMolesEarned);
     document.getElementById('cps-count').innerText = formatNumber(getTotalCpS());
     
-    // Update Store Affordability Visually
-    const storeItems = document.querySelectorAll('.store-item');
-    game.buildings.forEach((b, index) => {
-        let cost = getBuildingCost(index);
-        if (game.moles >= cost) {
-            storeItems[index].classList.replace('locked', 'affordable');
-        } else {
-            storeItems[index].classList.replace('affordable', 'locked');
-        }
+    document.querySelectorAll('.store-item').forEach((item, index) => {
+        if (game.moles >= getBuildingCost(index)) item.classList.replace('locked', 'affordable');
+        else item.classList.replace('affordable', 'locked');
     });
-
-    // Update Upgrades Affordability Visually
-    renderUpgrades(); // Re-running ensures new upgrades appear instantly when totalMolesEarned ticks up
+    renderUpgrades();
 }
 
-// Game Tick Loop (10 times a second)
+function toggleSettings() {
+    const menu = document.getElementById('settings-menu');
+    menu.classList.toggle('hidden');
+}
+
+// Background Canvas Logic (Stars, Galaxies, Meteors)
+const canvas = document.getElementById('space-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [], meteors = [];
+const colors = ['rgba(255, 204, 0, 0.1)', 'rgba(255, 51, 51, 0.1)', 'rgba(51, 153, 255, 0.1)', 'rgba(255, 153, 51, 0.1)', 'rgba(255, 102, 204, 0.1)'];
+
+function resizeCanvas() {
+    canvas.width = document.getElementById('center-panel').clientWidth;
+    canvas.height = document.getElementById('center-panel').clientHeight;
+    initSpace();
+}
+
+function initSpace() {
+    stars = []; meteors = [];
+    for(let i=0; i<150; i++) {
+        stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.5,
+            alpha: Math.random(),
+            galaxyColor: colors[Math.floor(Math.random() * colors.length)]
+        });
+    }
+}
+
+function drawSpace() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw Stars & Faint Galaxies
+    stars.forEach(s => {
+        ctx.beginPath();
+        // Faint galaxy glow around some stars
+        if(s.r > 1) {
+            let gradient = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 40);
+            gradient.addColorStop(0, s.galaxyColor);
+            gradient.addColorStop(1, 'transparent');
+            ctx.fillStyle = gradient;
+            ctx.arc(s.x, s.y, 40, 0, Math.PI*2);
+            ctx.fill();
+        }
+        // Sharp star
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fill();
+        
+        s.alpha += (Math.random() - 0.5) * 0.05; // Twinkle
+        if(s.alpha < 0) s.alpha = 0;
+        if(s.alpha > 1) s.alpha = 1;
+    });
+
+    // Spawn Meteors/Asteroids slowly
+    if (Math.random() < 0.005) {
+        meteors.push({
+            x: Math.random() * canvas.width,
+            y: -10,
+            size: Math.random() * 3 + 1,
+            speedX: (Math.random() - 0.5) * 0.5,
+            speedY: Math.random() * 1 + 0.2
+        });
+    }
+
+    // Draw and move meteors
+    meteors.forEach((m, i) => {
+        ctx.fillStyle = '#888';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.size, 0, Math.PI*2);
+        ctx.fill();
+        m.x += m.speedX;
+        m.y += m.speedY;
+        if (m.y > canvas.height) meteors.splice(i, 1);
+    });
+
+    requestAnimationFrame(drawSpace);
+}
+
+window.addEventListener('resize', resizeCanvas);
+setTimeout(() => { resizeCanvas(); drawSpace(); }, 100); // Init after layout
+
+// Game Loop
 setInterval(() => {
     let tickYield = getTotalCpS() / 10;
     game.moles += tickYield;
@@ -155,7 +228,6 @@ setInterval(() => {
     updateUI();
 }, 100);
 
-// Initialize
 renderStore();
 renderUpgrades();
 updateUI();
