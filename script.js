@@ -209,6 +209,21 @@ function toggleSettings() {
     menu.classList.toggle('hidden');
 }
 
+function toggleStats() {
+    const menu = document.getElementById('stats-menu');
+    // Close settings if it's open to prevent overlap
+    document.getElementById('settings-menu').classList.add('hidden');
+    menu.classList.toggle('hidden');
+}
+
+// Update the existing toggleSettings to close stats if open
+function toggleSettings() {
+    const menu = document.getElementById('settings-menu');
+    document.getElementById('stats-menu').classList.add('hidden');
+    menu.classList.toggle('hidden');
+}
+
+
 // ---------------------------
 // VISUAL EFFECTS (Orbits & Space)
 // ---------------------------
