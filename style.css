@@ -1,44 +1,19 @@
-/* =========================================
-   BASE LAYOUT & PANELS
-   ========================================= */
-body {
-    margin: 0;
-    padding: 0;
-    background-color: #0b0c10;
-    color: #c5c6c7;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    overflow: hidden;
-    user-select: none;
-}
-
-#game-container {
-    display: flex;
-    height: 100vh;
-    width: 100vw;
-}
-
-.panel {
-    padding: 20px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-}
-
-/* Adjusted Proportions */
+body { margin: 0; padding: 0; background-color: #0b0c10; color: #c5c6c7; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; user-select: none; }
+#game-container { display: flex; height: 100vh; width: 100vw; }
+.panel { padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; }
 #left-panel { width: 35%; border-right: 2px solid #45a29e; position: relative; }
 #center-panel { width: 35%; position: relative; overflow: hidden; background: #000; }
 #right-panel { width: 30%; border-left: 2px solid #45a29e; overflow-y: auto; }
 
-/* =========================================
-   TEXT & STAT DISPLAYS
-   ========================================= */
 #lab-title { font-size: 2rem; font-weight: bold; color: #66fcf1; margin-bottom: 10px; }
 #moles-display { font-size: 1.5rem; margin-bottom: 5px; }
 #cps-display { font-size: 1rem; color: #888; }
 h2, h3, h4 { margin: 0 0 5px 0; }
 
+#buff-display { margin-top: 10px; font-weight: bold; font-size: 1.2rem; color: #ff8c00; text-shadow: 0 0 10px rgba(255,140,0,0.5); }
+
 /* =========================================
-   BLACK HOLE & ORBITS (Larger & Centered)
+   BLACK HOLE & TOUCH FIX
    ========================================= */
 #black-hole-wrapper {
     flex-grow: 1;
@@ -46,253 +21,100 @@ h2, h3, h4 { margin: 0 0 5px 0; }
     justify-content: center;
     align-items: center;
     position: relative;
-    /* Removed top margin to ensure perfect vertical centering */
 }
 
-/* Touch bug fix applied here */
 #black-hole-container {
     position: relative;
-    width: 220px; 
-    height: 220px;
+    width: 250px; 
+    height: 250px;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: pointer;
-    z-index: 10;
-    touch-action: none; /* Changed from manipulation */
+    z-index: 1000; /* Forces tap detection to prioritize the hole */
+    touch-action: none; /* Prevents scroll/zoom bugs on mobile */
     -webkit-tap-highlight-color: transparent;
 }
 
-
 .black-hole {
-    width: 120px;
-    height: 120px;
+    width: 140px; height: 140px;
     background: #000;
     border-radius: 50%;
     box-shadow: 0 0 30px 10px #000;
-    z-index: 5;
+    z-index: 1001;
 }
 
-/* All decorative rings strictly ignore clicks to fix touch bug */
-.event-horizon-glow, .accretion-disk-inner, .accretion-disk-outer {
-    pointer-events: none;
-    position: absolute;
-    border-radius: 50%;
+/* ENFORCE NO POINTER EVENTS ON ALL RINGS AND ORBITS */
+.event-horizon-glow, .accretion-disk-inner, .accretion-disk-outer, #orbit-container, .orbit-ring, .orbit-item {
+    pointer-events: none !important;
 }
 
-.event-horizon-glow {
-    width: 150px;
-    height: 150px;
-    box-shadow: 0 0 40px 15px #45a29e;
-    animation: pulse 3s infinite alternate;
-}
-
-.accretion-disk-inner {
-    width: 200px;
-    height: 200px;
-    border: 2px solid transparent;
-    border-top: 4px solid #66fcf1;
-    border-bottom: 4px solid #45a29e;
-    animation: spin 2s linear infinite;
-}
-
-.accretion-disk-outer {
-    width: 260px;
-    height: 260px;
-    border: 2px solid transparent;
-    border-left: 3px solid rgba(102, 252, 241, 0.5);
-    border-right: 3px solid rgba(69, 162, 158, 0.5);
-    animation: spin-reverse 4s linear infinite;
-}
+.event-horizon-glow { position: absolute; width: 180px; height: 180px; border-radius: 50%; box-shadow: 0 0 50px 20px #45a29e; animation: pulse 3s infinite alternate; }
+.accretion-disk-inner { position: absolute; width: 230px; height: 230px; border-radius: 50%; border: 2px solid transparent; border-top: 4px solid #66fcf1; border-bottom: 4px solid #45a29e; animation: spin 2s linear infinite; }
+.accretion-disk-outer { position: absolute; width: 300px; height: 300px; border-radius: 50%; border: 2px solid transparent; border-left: 3px solid rgba(102, 252, 241, 0.5); border-right: 3px solid rgba(69, 162, 158, 0.5); animation: spin-reverse 4s linear infinite; }
 
 @keyframes pulse { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.1); opacity: 1; } }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 @keyframes spin-reverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
 
-/* Pipette Orbits */
-#orbit-container, .orbit-ring, .orbit-item {
-    pointer-events: none;
-}
-#orbit-container {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-.orbit-ring {
-    position: absolute;
-    border-radius: 50%;
-    animation: spin linear infinite;
-}
-.orbit-item {
-    position: absolute;
-    font-size: 1.8rem;
-}
+#orbit-container { position: absolute; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+.orbit-ring { position: absolute; border-radius: 50%; animation: spin linear infinite; }
+.orbit-item { position: absolute; font-size: 1.8rem; }
 
 /* =========================================
-   CENTER PANEL BUILDING DISPLAYS
+   INFINITE HORIZONTAL ROW FIX
    ========================================= */
 #building-display-area {
-    position: absolute;
-    top: 60px; /* Below settings buttons */
-    left: 0;
-    width: 100%;
-    height: calc(100% - 60px);
-    z-index: 5;
-    padding: 20px;
-    box-sizing: border-box;
-    pointer-events: none; /* Let clicks pass through to Golden Isotope */
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    overflow-y: auto;
+    position: absolute; top: 60px; left: 0; width: 100%; height: calc(100% - 60px); z-index: 5;
+    padding: 20px; box-sizing: border-box; pointer-events: none; display: flex; flex-direction: column; gap: 15px; overflow-y: auto;
 }
 
 .building-row {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap; /* Forces horizontal scrolling */
+    overflow-x: auto;
+    overflow-y: hidden;
     gap: 8px;
     background: rgba(31, 40, 51, 0.5);
     padding: 10px;
     border-radius: 8px;
     border-left: 4px solid #45a29e;
+    max-height: 70px; /* Prevents rows from growing vertically */
+    scrollbar-width: none; /* Hides scrollbar but keeps scrollable */
 }
 
-.building-emoji {
-    font-size: 1.8rem;
-    filter: drop-shadow(0 0 5px rgba(102, 252, 241, 0.3));
-    animation: float-wobble 4s ease-in-out infinite alternate;
-}
+.building-emoji { font-size: 1.8rem; filter: drop-shadow(0 0 5px rgba(102, 252, 241, 0.3)); animation: float-wobble 4s ease-in-out infinite alternate; }
 
 /* =========================================
-   STORE & UPGRADES
+   STORE & BUY MULTIPLIERS
    ========================================= */
-.store-item, .upgrade-item {
-    background: #1f2833;
-    border: 1px solid #45a29e;
-    border-radius: 5px;
-    padding: 15px;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: 0.2s;
-}
+#buy-controls { display: flex; gap: 5px; }
+.buy-btn { background: #1f2833; color: #c5c6c7; border: 1px solid #45a29e; cursor: pointer; padding: 3px 8px; border-radius: 4px; font-weight: bold; }
+.buy-btn.active { background: #66fcf1; color: #0b0c10; }
 
+.store-item, .upgrade-item { background: #1f2833; border: 1px solid #45a29e; border-radius: 5px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; transition: 0.1s; }
 .affordable { cursor: pointer; }
-.affordable:hover { background: #2b3a4a; transform: scale(1.02); }
+.affordable:hover { background: #2b3a4a; }
 .locked { opacity: 0.4; cursor: not-allowed; filter: grayscale(100%); }
 .item-count { font-size: 2rem; font-weight: bold; color: #66fcf1; }
 
-/* =========================================
-   SPACE CANVAS
-   ========================================= */
-#space-canvas {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-}
+#space-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
 
-/* =========================================
-   POPUP MENUS (Settings & Stats)
-   ========================================= */
-.popup-menu {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(31, 40, 51, 0.95);
-    border: 2px solid #45a29e;
-    border-radius: 8px;
-    padding: 20px;
-    z-index: 100;
-    text-align: center;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
-    min-width: 250px;
-}
+.top-btn { padding: 5px 10px; cursor: pointer; background: #45a29e; color: #0b0c10; border: none; border-radius: 4px; font-weight: bold; pointer-events: auto; }
+.top-btn:hover { background: #66fcf1; }
 
-.popup-menu button {
-    margin-top: 15px;
-    padding: 8px 16px;
-    background: #45a29e;
-    color: #0b0c10;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.popup-menu button:hover { background: #66fcf1; }
+.popup-menu { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(31, 40, 51, 0.95); border: 2px solid #45a29e; border-radius: 8px; padding: 20px; z-index: 100; text-align: center; box-shadow: 0 0 20px rgba(0, 0, 0, 0.8); min-width: 250px; }
+.popup-menu button { margin-top: 15px; padding: 8px 16px; background: #45a29e; color: #0b0c10; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
 .hidden { display: none !important; }
 
-#purchased-upgrades-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    justify-content: center;
-}
+#purchased-upgrades-container { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.purchased-icon { width: 30px; height: 30px; background: #0b0c10; border: 1px solid #66fcf1; display: flex; justify-content: center; align-items: center; border-radius: 3px; cursor: help; font-size: 1.2rem; }
 
-.purchased-icon {
-    width: 30px;
-    height: 30px;
-    background: #0b0c10;
-    border: 1px solid #66fcf1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 3px;
-    cursor: help;
-    font-size: 1.2rem;
-    transition: transform 0.1s;
-}
-.purchased-icon:hover { transform: scale(1.1); }
+.floating-text { position: fixed; color: #fff; font-weight: bold; font-size: 1.5rem; pointer-events: none; animation: floatUp 1s ease-out forwards; z-index: 2000; text-shadow: 0 0 5px rgba(255, 255, 255, 0.5); }
+.golden-text { color: #ffd700; font-size: 2rem; text-shadow: 0 0 10px #ff8c00; z-index: 2001;}
 
-/* =========================================
-   ANIMATIONS: FLOATING TEXT & GOLDEN ISOTOPE
-   ========================================= */
-.floating-text { 
-    position: fixed;
-    color: #fff;
-    font-weight: bold;
-    font-size: 1.5rem; 
-    pointer-events: none;
-    animation: floatUp 1s ease-out forwards;
-    z-index: 1000;
-    text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
-}
+@keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-70px) scale(1.2); opacity: 0; } }
 
-.golden-text {
-    color: #ffd700;
-    font-size: 2rem;
-    text-shadow: 0 0 10px #ff8c00;
-}
-
-@keyframes floatUp {
-    0% { transform: translateY(0) scale(1); opacity: 1; }
-    100% { transform: translateY(-70px) scale(1.2); opacity: 0; }
-}
-
-.golden-isotope {
-    position: absolute;
-    font-size: 2.5rem;
-    cursor: pointer;
-    z-index: 50;
-    animation: pulse-gold 2s infinite alternate, float-wobble 6s ease-in-out infinite;
-    filter: drop-shadow(0 0 15px gold);
-    user-select: none;
-}
-.golden-isotope:active { transform: scale(0.9); }
-
-@keyframes pulse-gold {
-    0% { filter: drop-shadow(0 0 10px gold); }
-    100% { filter: drop-shadow(0 0 30px #ff8c00); }
-}
-@keyframes float-wobble {
-    0%, 100% { transform: translateY(0) rotate(-10deg); }
-    50% { transform: translateY(-20px) rotate(10deg); }
-}
+.golden-isotope { position: absolute; font-size: 3rem; cursor: pointer; z-index: 200; animation: pulse-gold 2s infinite alternate, float-wobble 6s ease-in-out infinite; filter: drop-shadow(0 0 15px gold); user-select: none; }
+@keyframes pulse-gold { 0% { filter: drop-shadow(0 0 10px gold); } 100% { filter: drop-shadow(0 0 30px #ff8c00); transform: scale(1.1); } }
+@keyframes float-wobble { 0%, 100% { transform: translateY(0) rotate(-10deg); } 50% { transform: translateY(-20px) rotate(10deg); } }
