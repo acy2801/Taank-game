@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -16,10 +16,9 @@
             <div id="total-tracker">Total Synthesized: <span id="total-moles-count">0</span></div>
             
             <div id="black-hole-wrapper">
-                <div id="orbit-container">
-                    <!-- Purchased buildings will populate here and orbit -->
-                </div>
-                <div id="black-hole-container" onclick="clickBlackHole()">
+                <div id="orbit-container"></div>
+                <!-- Added 'event' argument to track mouse coordinates -->
+                <div id="black-hole-container" onclick="clickBlackHole(event)">
                     <div class="event-horizon-glow"></div>
                     <div class="accretion-disk-outer"></div>
                     <div class="accretion-disk-inner"></div>
@@ -28,17 +27,23 @@
             </div>
         </div>
 
-        <!-- CENTER COLUMN: Space Background & Settings -->
+        <!-- CENTER COLUMN: Space Background, Settings & Stats -->
         <div id="center-panel" class="panel">
             <!-- Settings / Top Middle Area -->
             <div id="top-middle-bar">
                 <button id="settings-btn" onclick="toggleSettings()">⚙️ Settings</button>
             </div>
+
+            <!-- New Stats Area -->
+            <div id="top-stats-bar">
+                <div style="color: #66fcf1; font-weight: bold; margin-bottom: 5px;">Stats & Upgrades</div>
+                <div id="purchased-upgrades-container">
+                    <!-- Purchased upgrade icons populate here -->
+                </div>
+            </div>
             
-            <!-- Dynamic Canvas for Stars, Galaxies, and Meteors -->
             <canvas id="space-canvas"></canvas>
 
-            <!-- Hidden settings menu -->
             <div id="settings-menu" class="hidden">
                 <h3>Settings</h3>
                 <p>Save / Load / Wipe will go here.</p>
