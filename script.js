@@ -168,12 +168,12 @@ function spawnGoldenIsotope() {
         let roll = Math.random();
         let floatText = "";
 
-        if (roll < 0.1) {
+        if (roll < 0.05) {
             // Click Frenzy (10%)
             game.buffs.clickFrenzy = 555;
             floatText = "Click Frenzy! x555 Clicks for 5s!";
             setTimeout(() => { game.buffs.clickFrenzy = 1; updateUI(); }, 5000);
-        } else if (roll < 0.4) {
+        } else if (roll < 0.45) {
             // Frenzy (30%)
             game.buffs.frenzy = 5;
             floatText = "Frenzy! x5 Production for 60s!";
