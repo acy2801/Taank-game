@@ -45,9 +45,50 @@ let game = {
 let availableUpgrades = [];
 let isotopeTimer = null;
 let lastTick = Date.now();
+let loopStarted = false;
 
 // =========================================
-// NUMBER FORMATTING (Fixed Million+ Scaling)
+// CORE PRODUCTION LOOP (Initialized Early)
+// =========================================
+function processTick() {
+    const now = Date.now();
+    const rawDelta = (now - lastTick) / 1000;
+    lastTick = now;
+
+    if (rawDelta <= 0) return;
+    const delta = Math.min(rawDelta, 5); // Clamp per-tick delta for stability
+    game.playtime += delta;
+
+    if (game.buffs.frenzyTime > 0) {
+        game.buffs.frenzyTime = Math.max(0, game.buffs.frenzyTime - delta);
+    }
+    if (game.buffs.clickFrenzyTime > 0) {
+        game.buffs.clickFrenzyTime = Math.max(0, game.buffs.clickFrenzyTime - delta);
+    }
+
+    const tickYield = getTotalCpS() * delta;
+    if (tickYield > 0) {
+        game.moles += tickYield;
+        game.totalMolesEarned += tickYield;
+    }
+    updateUI();
+}
+
+function startGameLoop() {
+    if (loopStarted) return;
+    loopStarted = true;
+    lastTick = Date.now();
+
+    function frame() {
+        processTick();
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    setInterval(processTick, 250); // Backup timer for background/throttled tabs
+}
+
+// =========================================
+// NUMBER FORMATTING
 // =========================================
 function formatNumber(num, allowDecimalUnderMillion = false) {
     if (!isFinite(num) || isNaN(num)) return "0";
@@ -67,18 +108,15 @@ function formatNumber(num, allowDecimalUnderMillion = false) {
 
     const tier = Math.floor((Math.log10(num) + 1e-12) / 3);
     if (tier >= suffixes.length) return num.toExponential(3);
-
-    const scaled = num / Math.pow(1000, tier);
-    return scaled.toFixed(3) + suffixes[tier];
+    return (num / Math.pow(1000, tier)).toFixed(3) + suffixes[tier];
 }
 
 // =========================================
-// PROCEDURAL UPGRADE GENERATOR (Up to Tredecillion+)
+// PROCEDURAL UPGRADE GENERATOR
 // =========================================
 function initUpgrades() {
     availableUpgrades = [];
 
-    // Clicking Upgrades (Scaling all the way to Tredecillion)
     const clickReqs = [100, 1000, 10000, 1e5, 1e6, 1e8, 1e10, 1e13, 1e16, 1e20, 1e24, 1e28, 1e33, 1e38];
     const clickCosts = [500, 5000, 50000, 5e5, 5e6, 5e8, 5e10, 5e13, 5e16, 5e20, 5e24, 5e28, 5e33, 5e38];
     clickReqs.forEach((req, i) => {
@@ -93,54 +131,14 @@ function initUpgrades() {
         });
     });
 
-    // Special Golden Isotope Upgrades
-    availableUpgrades.push({
-        id: 'iso_time1',
-        name: 'Isotope Tracker',
-        cost: 1e6,
-        desc: 'Golden Isotopes spawn <strong>20% faster</strong>.',
-        visual: '✨',
-        type: 'iso_time',
-        req: () => game.isotopesClicked >= 1
-    });
-    availableUpgrades.push({
-        id: 'iso_time2',
-        name: 'Isotope Magnet',
-        cost: 1e8,
-        desc: 'Golden Isotopes spawn <strong>30% faster</strong>.',
-        visual: '🧲',
-        type: 'iso_time',
-        req: () => game.isotopesClicked >= 8
-    });
-    availableUpgrades.push({
-        id: 'iso_time3',
-        name: 'Isotope Accelerator',
-        cost: 1e11,
-        desc: 'Golden Isotopes spawn <strong>50% faster</strong> (~55s average).',
-        visual: '💫',
-        type: 'iso_time',
-        req: () => game.isotopesClicked >= 20
-    });
-    availableUpgrades.push({
-        id: 'iso_dur',
-        name: 'Stable Half-Life',
-        cost: 5e9,
-        desc: 'Frenzy and Click Frenzy effects last <strong>twice as long</strong>.',
-        visual: '⏳',
-        type: 'iso_dur',
-        req: () => game.isotopesClicked >= 5
-    });
-    availableUpgrades.push({
-        id: 'iso_life',
-        name: 'Luminescent Decay',
-        cost: 5e7,
-        desc: 'Golden Isotopes stay on screen <strong>twice as long</strong>.',
-        visual: '👁️',
-        type: 'iso_life',
-        req: () => game.isotopesClicked >= 2
-    });
+    availableUpgrades.push(
+        { id: 'iso_time1', name: 'Isotope Tracker', cost: 1e6, desc: 'Golden Isotopes spawn <strong>20% faster</strong>.', visual: '✨', type: 'iso_time', req: () => game.isotopesClicked >= 1 },
+        { id: 'iso_time2', name: 'Isotope Magnet', cost: 1e8, desc: 'Golden Isotopes spawn <strong>30% faster</strong>.', visual: '🧲', type: 'iso_time', req: () => game.isotopesClicked >= 8 },
+        { id: 'iso_time3', name: 'Isotope Accelerator', cost: 1e11, desc: 'Golden Isotopes spawn <strong>50% faster</strong> (~55s average).', visual: '💫', type: 'iso_time', req: () => game.isotopesClicked >= 20 },
+        { id: 'iso_dur', name: 'Stable Half-Life', cost: 5e9, desc: 'Frenzy and Click Frenzy effects last <strong>twice as long</strong>.', visual: '⏳', type: 'iso_dur', req: () => game.isotopesClicked >= 5 },
+        { id: 'iso_life', name: 'Luminescent Decay', cost: 5e7, desc: 'Golden Isotopes stay on screen <strong>twice as long</strong>.', visual: '👁️', type: 'iso_life', req: () => game.isotopesClicked >= 2 }
+    );
 
-    // Procedural Building Upgrades (Doubles CpS per tier, scaling past Tredecillion)
     const buildThresholds = [1, 5, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500];
     const costMults = [10, 50, 250, 2500, 50000, 2.5e6, 2.5e8, 5e10, 1e13, 5e15, 1e19, 1e24];
 
@@ -158,12 +156,11 @@ function initUpgrades() {
         });
     });
 
-    // Sort upgrades from cheapest to most expensive like Cookie Clicker
     availableUpgrades.sort((a, b) => a.cost - b.cost);
 }
 
 // =========================================
-// MATH, BUFF MULTIPLIERS & COST LOGIC
+// MATH & COST LOGIC
 // =========================================
 function getBuildingMult(id) {
     let mult = 1;
@@ -221,17 +218,17 @@ function setBuyMode(mode) {
 }
 
 function getPurchaseInfo(index) {
-    let b = game.buildings[index];
+    const b = game.buildings[index];
     let amount = game.buyMode;
-    let R = game.costScalingMultiplier;
-    let k = b.owned;
+    const R = game.costScalingMultiplier;
+    const k = b.owned;
 
     if (amount === -1) {
-        let maxN = Math.floor(Math.log((game.moles * (R - 1)) / (b.baseCost * Math.pow(R, k)) + 1) / Math.log(R));
+        const maxN = Math.floor(Math.log((game.moles * (R - 1)) / (b.baseCost * Math.pow(R, k)) + 1) / Math.log(R));
         amount = maxN > 0 ? maxN : 1;
     }
 
-    let cost = amount === 1
+    const cost = amount === 1
         ? b.baseCost * Math.pow(R, k)
         : b.baseCost * Math.pow(R, k) * (Math.pow(R, amount) - 1) / (R - 1);
 
@@ -239,7 +236,7 @@ function getPurchaseInfo(index) {
 }
 
 // =========================================
-// TOOLTIP ENGINE (Cookie Clicker Style)
+// TOOLTIP ENGINE
 // =========================================
 const tooltip = document.getElementById('tooltip');
 
@@ -274,7 +271,7 @@ window.addEventListener('mousemove', moveTooltip);
 function clickBlackHole(event) {
     if (event && event.cancelable) event.preventDefault();
 
-    let clickYield = game.clickPower * getClickFrenzyMult() * game.buffs.gardenClick;
+    const clickYield = game.clickPower * getClickFrenzyMult() * game.buffs.gardenClick;
     game.moles += clickYield;
     game.totalMolesEarned += clickYield;
     game.clickMolesEarned += clickYield;
@@ -297,13 +294,13 @@ function spawnFloatingText(text, x, y, isGolden = false) {
 }
 
 function buyBuilding(index) {
-    let info = getPurchaseInfo(index);
-    let b = game.buildings[index];
+    const info = getPurchaseInfo(index);
+    const b = game.buildings[index];
 
     if (game.moles >= info.cost && info.amount > 0) {
         game.moles -= info.cost;
 
-        let visualsToAdd = Math.min(info.amount, 50);
+        const visualsToAdd = Math.min(info.amount, 50);
         for (let i = 0; i < visualsToAdd; i++) {
             if (b.id === 'pipette') addOrbitVisual(b.visual);
             else addCenterVisual(b.id, b.visual);
@@ -319,7 +316,7 @@ function buyBuilding(index) {
 }
 
 function buyUpgrade(id) {
-    let u = availableUpgrades.find(x => x.id === id);
+    const u = availableUpgrades.find(x => x.id === id);
     if (!u) return;
     if (game.moles >= u.cost && !game.purchasedUpgrades.includes(id)) {
         game.moles -= u.cost;
@@ -334,45 +331,13 @@ function buyUpgrade(id) {
 }
 
 // =========================================
-// MINIGAME: REACTION MATRIX (Bunsen Array)
+// MINIGAME: REACTION MATRIX
 // =========================================
 const SEEDS = {
-    oxidation: {
-        name: "Oxidation",
-        costMult: 10,
-        ticksToMature: 6,
-        lifespan: 15,
-        visual: "💨",
-        effectDesc: "+5% CpS",
-        apply: () => { game.buffs.gardenCpS += 0.05; }
-    },
-    catalyst: {
-        name: "Catalyst",
-        costMult: 50,
-        ticksToMature: 3,
-        lifespan: 10,
-        visual: "⚡",
-        effectDesc: "+20% Click Power",
-        apply: () => { game.buffs.gardenClick += 0.20; }
-    },
-    synthesis: {
-        name: "Polymer Synthesis",
-        costMult: 200,
-        ticksToMature: 12,
-        lifespan: 30,
-        visual: "🧪",
-        effectDesc: "+15% CpS",
-        apply: () => { game.buffs.gardenCpS += 0.15; }
-    },
-    fusion: {
-        name: "Cold Fusion",
-        costMult: 600,
-        ticksToMature: 18,
-        lifespan: 40,
-        visual: "⚛️",
-        effectDesc: "+30% CpS & +15% Click",
-        apply: () => { game.buffs.gardenCpS += 0.30; game.buffs.gardenClick += 0.15; }
-    }
+    oxidation: { name: "Oxidation", costMult: 10, ticksToMature: 6, lifespan: 15, visual: "💨", effectDesc: "+5% CpS", apply: () => { game.buffs.gardenCpS += 0.05; } },
+    catalyst: { name: "Catalyst", costMult: 50, ticksToMature: 3, lifespan: 10, visual: "⚡", effectDesc: "+20% Click Power", apply: () => { game.buffs.gardenClick += 0.20; } },
+    synthesis: { name: "Polymer Synthesis", costMult: 200, ticksToMature: 12, lifespan: 30, visual: "🧪", effectDesc: "+15% CpS", apply: () => { game.buffs.gardenCpS += 0.15; } },
+    fusion: { name: "Cold Fusion", costMult: 600, ticksToMature: 18, lifespan: 40, visual: "⚛️", effectDesc: "+30% CpS & +15% Click", apply: () => { game.buffs.gardenCpS += 0.30; game.buffs.gardenClick += 0.15; } }
 };
 let selectedSeed = 'oxidation';
 
@@ -392,7 +357,7 @@ function selectSeed(id) {
 }
 
 function plantSeed(index) {
-    let cost = Math.max(100, getBaseCpS() * SEEDS[selectedSeed].costMult);
+    const cost = Math.max(100, getBaseCpS() * SEEDS[selectedSeed].costMult);
     if (game.moles >= cost && !game.garden.plots[index]) {
         game.moles -= cost;
         game.garden.plots[index] = { id: selectedSeed, age: 0 };
@@ -412,10 +377,10 @@ function tickGarden() {
     if (!game.garden.unlocked) return;
     let changed = false;
     for (let i = 0; i < 9; i++) {
-        let p = game.garden.plots[i];
+        const p = game.garden.plots[i];
         if (p) {
             p.age++;
-            let s = SEEDS[p.id];
+            const s = SEEDS[p.id];
             if (p.age > s.lifespan) {
                 game.garden.plots[i] = null;
                 changed = true;
@@ -437,10 +402,10 @@ function recalcGardenBuffs() {
     game.buffs.gardenCpS = 1;
     game.buffs.gardenClick = 1;
     game.garden.plots.forEach(p => {
-        if (p && p.age >= SEEDS[p.id].ticksToMature) SEEDS[p.id].apply();
+        if (p && SEEDS[p.id] && p.age >= SEEDS[p.id].ticksToMature) SEEDS[p.id].apply();
     });
 
-    let parts = [];
+    const parts = [];
     if (game.buffs.gardenCpS > 1) parts.push(`+${Math.round((game.buffs.gardenCpS - 1) * 100)}% CpS`);
     if (game.buffs.gardenClick > 1) parts.push(`+${Math.round((game.buffs.gardenClick - 1) * 100)}% Clicks`);
     document.getElementById('garden-buffs').innerText = `Active Matrix Buff: ${parts.length > 0 ? parts.join(' | ') : 'None'}`;
@@ -450,12 +415,11 @@ function renderGardenUI() {
     const sel = document.getElementById('seed-selector');
     sel.innerHTML = '';
     Object.keys(SEEDS).forEach(k => {
-        let cost = Math.max(100, getBaseCpS() * SEEDS[k].costMult);
-        let btn = document.createElement('div');
+        const cost = Math.max(100, getBaseCpS() * SEEDS[k].costMult);
+        const btn = document.createElement('div');
         btn.id = `seed-${k}`;
         btn.className = `seed-btn ${selectedSeed === k ? 'active' : ''} ${game.moles >= cost ? 'affordable' : ''}`;
         btn.innerText = `${SEEDS[k].visual} ${SEEDS[k].name}`;
-
         btn.onclick = () => selectSeed(k);
         btn.onmouseenter = (e) => showTooltip(e, SEEDS[k].name, cost, `${SEEDS[k].effectDesc}<br>Matures: ${SEEDS[k].ticksToMature * 10}s | Decays: ${SEEDS[k].lifespan * 10}s`);
         btn.onmouseleave = hideTooltip;
@@ -467,33 +431,25 @@ function renderGarden() {
     const grid = document.getElementById('garden-grid');
     grid.innerHTML = '';
     for (let i = 0; i < 9; i++) {
-        let p = game.garden.plots[i];
-        let plotDiv = document.createElement('div');
+        const p = game.garden.plots[i];
+        const plotDiv = document.createElement('div');
         plotDiv.className = 'garden-plot';
 
-        if (p) {
-            let s = SEEDS[p.id];
-            let isMature = p.age >= s.ticksToMature;
+        if (p && SEEDS[p.id]) {
+            const s = SEEDS[p.id];
+            const isMature = p.age >= s.ticksToMature;
             if (isMature) plotDiv.classList.add('mature');
             plotDiv.innerHTML = `
                 <div class="plant-emoji" style="opacity: ${isMature ? 1 : 0.5}">${s.visual}</div>
                 <div class="progress-bar" style="width: ${Math.min(100, (p.age / s.ticksToMature) * 100)}%"></div>
             `;
-
             plotDiv.onclick = () => harvestPlant(i);
-            plotDiv.onmouseenter = (e) => showTooltip(
-                e,
-                s.name,
-                null,
-                isMature
-                    ? `Mature! Granting <strong>${s.effectDesc}</strong>.<br>Click to clear chamber.`
-                    : `Reacting... (${p.age}/${s.ticksToMature} ticks).<br>Click to clear chamber.`
-            );
+            plotDiv.onmouseenter = (e) => showTooltip(e, s.name, null, isMature ? `Mature! Granting <strong>${s.effectDesc}</strong>.<br>Click to clear chamber.` : `Reacting... (${p.age}/${s.ticksToMature} ticks).<br>Click to clear chamber.`);
             plotDiv.onmouseleave = hideTooltip;
         } else {
             plotDiv.onclick = () => plantSeed(i);
             plotDiv.onmouseenter = (e) => {
-                let cost = Math.max(100, getBaseCpS() * SEEDS[selectedSeed].costMult);
+                const cost = Math.max(100, getBaseCpS() * SEEDS[selectedSeed].costMult);
                 showTooltip(e, "Empty Reaction Chamber", cost, `Click to synthesize <strong>${SEEDS[selectedSeed].name}</strong>.`);
             };
             plotDiv.onmouseleave = hideTooltip;
@@ -508,13 +464,10 @@ function renderGarden() {
 // =========================================
 function triggerNapalmStorm() {
     let spawned = 0;
-    const totalStormIsotopes = 30;
     const stormInterval = setInterval(() => {
         spawnStormIsotope();
         spawned++;
-        if (spawned >= totalStormIsotopes) {
-            clearInterval(stormInterval);
-        }
+        if (spawned >= 30) clearInterval(stormInterval);
     }, 250);
 }
 
@@ -532,11 +485,9 @@ function spawnStormIsotope() {
     isotope.onpointerdown = function(e) {
         e.stopPropagation();
         game.isotopesClicked++;
-
-        let reward = Math.max(25, getBaseCpS() * 60);
+        const reward = Math.max(25, getBaseCpS() * 60);
         game.moles += reward;
         game.totalMolesEarned += reward;
-
         spawnFloatingText(`+${formatNumber(reward)}`, e.clientX - 20, e.clientY - 20, true);
         isotope.remove();
         renderUpgrades();
@@ -544,9 +495,7 @@ function spawnStormIsotope() {
     };
 
     container.appendChild(isotope);
-    setTimeout(() => {
-        if (document.body.contains(isotope)) isotope.remove();
-    }, 4500);
+    setTimeout(() => { if (document.body.contains(isotope)) isotope.remove(); }, 4500);
 }
 
 function spawnGoldenIsotope() {
@@ -564,35 +513,30 @@ function spawnGoldenIsotope() {
         e.stopPropagation();
         game.isotopesClicked++;
 
-        let roll = Math.random();
+        const roll = Math.random();
         let floatText = "";
-        let durMult = game.isotopeConfig.durationMult;
+        const durMult = game.isotopeConfig.durationMult;
 
         if (roll < 0.02) {
-            // 2% Chance: Napalm Storm
             floatText = "☄️ NAPALM STORM! Isotopes Everywhere!";
             triggerNapalmStorm();
         } else if (roll < 0.12) {
-            // 10% Chance: Click Frenzy (Stacks duration!)
-            let addedSec = 30 * durMult;
+            const addedSec = 30 * durMult;
             game.buffs.clickFrenzyTime += addedSec;
             floatText = `Click Frenzy! x777 Clicks (+${addedSec}s)!`;
         } else if (roll < 0.42) {
-            // 30% Chance: Frenzy (Stacks duration!)
-            let addedSec = 60 * durMult;
+            const addedSec = 60 * durMult;
             game.buffs.frenzyTime += addedSec;
             floatText = `Frenzy! x5 Production (+${addedSec}s)!`;
         } else {
-            // 58% Chance: Lucky
-            let maxReward = Math.max(500, getBaseCpS() * 3600);
-            let reward = Math.max(100, Math.min(game.moles * 0.15, maxReward));
+            const maxReward = Math.max(500, getBaseCpS() * 3600);
+            const reward = Math.max(100, Math.min(game.moles * 0.15, maxReward));
             game.moles += reward;
             game.totalMolesEarned += reward;
             floatText = `Lucky! +${formatNumber(reward)} Moles!`;
         }
 
         spawnFloatingText(floatText, e.clientX - 60, e.clientY - 25, true);
-
         isotope.remove();
         updateEngineStats();
         renderUpgrades();
@@ -611,7 +555,7 @@ function spawnGoldenIsotope() {
 
 function queueIsotope() {
     if (isotopeTimer) clearTimeout(isotopeTimer);
-    let variance = game.isotopeConfig.spawnTimeBase * 0.4 * (Math.random() - 0.5);
+    const variance = game.isotopeConfig.spawnTimeBase * 0.4 * (Math.random() - 0.5);
     isotopeTimer = setTimeout(spawnGoldenIsotope, game.isotopeConfig.spawnTimeBase + variance);
 }
 
@@ -619,7 +563,7 @@ function queueIsotope() {
 // UI, STORE & REAL-TIME UPDATES
 // =========================================
 function renameLab() {
-    let newName = prompt("Enter a new name for your laboratory:", game.labName);
+    const newName = prompt("Enter a new name for your laboratory:", game.labName);
     if (newName && newName.trim().length > 0) {
         game.labName = newName.trim().substring(0, 22);
         document.getElementById('lab-title').innerText = game.labName;
@@ -632,17 +576,17 @@ function renderStore() {
     storeContainer.innerHTML = '';
 
     game.buildings.forEach((b, index) => {
-        let info = getPurchaseInfo(index);
-        let isAffordable = game.moles >= info.cost;
+        const info = getPurchaseInfo(index);
+        const isAffordable = game.moles >= info.cost;
 
-        let itemDiv = document.createElement('div');
+        const itemDiv = document.createElement('div');
         itemDiv.id = `store-item-${index}`;
         itemDiv.className = `store-item ${isAffordable ? 'affordable' : 'locked'}`;
         itemDiv.onclick = () => buyBuilding(index);
 
         itemDiv.onmouseenter = (e) => {
-            let latestInfo = getPurchaseInfo(index);
-            let eachCpS = b.cps * getBuildingMult(b.id) * getFrenzyMult() * game.buffs.gardenCpS;
+            const latestInfo = getPurchaseInfo(index);
+            const eachCpS = b.cps * getBuildingMult(b.id) * getFrenzyMult() * game.buffs.gardenCpS;
             showTooltip(
                 e,
                 `${b.visual} ${b.name}`,
@@ -672,11 +616,10 @@ function renderUpgrades() {
     upgradeContainer.innerHTML = '';
     statsContainer.innerHTML = '';
 
-    // Render Purchased Upgrades in Stats Overlay
     game.purchasedUpgrades.forEach(id => {
-        let u = availableUpgrades.find(x => x.id === id);
+        const u = availableUpgrades.find(x => x.id === id);
         if (!u) return;
-        let icon = document.createElement('div');
+        const icon = document.createElement('div');
         icon.className = 'purchased-icon';
         icon.innerText = u.visual;
         icon.onmouseenter = (e) => showTooltip(e, u.name, null, u.desc);
@@ -687,20 +630,17 @@ function renderUpgrades() {
     document.getElementById('stat-upgrade-count').innerText = game.purchasedUpgrades.length;
     document.getElementById('stat-upgrade-total').innerText = availableUpgrades.length;
 
-    // Render Available Upgrades as 46x46 Icon Grid (up to 24 visible)
     let renderedCount = 0;
     availableUpgrades.forEach(u => {
         if (!game.purchasedUpgrades.includes(u.id) && u.req() && renderedCount < 24) {
-            let isAffordable = game.moles >= u.cost;
-            let upDiv = document.createElement('div');
+            const isAffordable = game.moles >= u.cost;
+            const upDiv = document.createElement('div');
             upDiv.id = `upgrade-${u.id}`;
             upDiv.className = `upgrade-icon ${isAffordable ? 'affordable' : 'locked'}`;
             upDiv.innerText = u.visual;
             upDiv.onclick = () => buyUpgrade(u.id);
-
             upDiv.onmouseenter = (e) => showTooltip(e, u.name, u.cost, u.desc);
             upDiv.onmouseleave = hideTooltip;
-
             upgradeContainer.appendChild(upDiv);
             renderedCount++;
         }
@@ -708,51 +648,38 @@ function renderUpgrades() {
 }
 
 function updateAvailability() {
-    // Live update Store affordability and Max mode costs
     game.buildings.forEach((b, index) => {
-        let info = getPurchaseInfo(index);
-        let isAffordable = game.moles >= info.cost;
-        let el = document.getElementById(`store-item-${index}`);
+        const info = getPurchaseInfo(index);
+        const isAffordable = game.moles >= info.cost;
+        const el = document.getElementById(`store-item-${index}`);
         if (el) {
-            if (isAffordable) {
-                el.classList.add('affordable');
-                el.classList.remove('locked');
-            } else {
-                el.classList.remove('affordable');
-                el.classList.add('locked');
-            }
+            el.classList.toggle('affordable', isAffordable);
+            el.classList.toggle('locked', !isAffordable);
             if (game.buyMode === -1) {
-                let amtEl = document.getElementById(`store-amt-${index}`);
-                let costEl = document.getElementById(`store-cost-${index}`);
+                const amtEl = document.getElementById(`store-amt-${index}`);
+                const costEl = document.getElementById(`store-cost-${index}`);
                 if (amtEl) amtEl.innerText = `(+${info.amount})`;
                 if (costEl) costEl.innerText = `${formatNumber(info.cost)} Moles`;
             }
         }
     });
 
-    // Live update Upgrade icons affordability
     let needsRerender = false;
-    let visibleCount = document.getElementById('upgrade-container').children.length;
+    const visibleCount = document.getElementById('upgrade-container').children.length;
 
     availableUpgrades.forEach(u => {
         if (game.purchasedUpgrades.includes(u.id)) return;
-        let el = document.getElementById(`upgrade-${u.id}`);
+        const el = document.getElementById(`upgrade-${u.id}`);
         if (el) {
-            if (game.moles >= u.cost) {
-                el.classList.add('affordable');
-                el.classList.remove('locked');
-            } else {
-                el.classList.remove('affordable');
-                el.classList.add('locked');
-            }
+            const isAffordable = game.moles >= u.cost;
+            el.classList.toggle('affordable', isAffordable);
+            el.classList.toggle('locked', !isAffordable);
         } else if (u.req() && visibleCount < 24) {
             needsRerender = true;
         }
     });
 
-    if (needsRerender) {
-        renderUpgrades();
-    }
+    if (needsRerender) renderUpgrades();
 }
 
 function updateUI() {
@@ -761,7 +688,6 @@ function updateUI() {
     document.getElementById('lab-title').innerText = game.labName;
     document.getElementById('settings-lab-name').innerText = game.labName;
 
-    // Stats Overlay Values
     document.getElementById('stat-bank-moles').innerText = formatNumber(game.moles);
     document.getElementById('stat-total-moles').innerText = formatNumber(game.totalMolesEarned);
     document.getElementById('stat-clicks-moles').innerText = formatNumber(game.clickMolesEarned);
@@ -769,24 +695,17 @@ function updateUI() {
     document.getElementById('stat-isotopes').innerText = formatNumber(game.isotopesClicked);
     document.getElementById('stat-playtime').innerText = formatTime(game.playtime);
 
-    let globalMult = getFrenzyMult() * game.buffs.gardenCpS;
-    let clickMult = game.clickPower * getClickFrenzyMult() * game.buffs.gardenClick;
+    const globalMult = getFrenzyMult() * game.buffs.gardenCpS;
+    const clickMult = game.clickPower * getClickFrenzyMult() * game.buffs.gardenClick;
     document.getElementById('stat-global-mult').innerText = `${globalMult.toFixed(2)}x`;
     document.getElementById('stat-click-mult').innerText = `${formatNumber(clickMult)}x`;
     document.getElementById('stat-iso-interval').innerText = formatTime(game.isotopeConfig.spawnTimeBase / 1000);
 
-    // Buff Display with Stacking Timers & Combos
     const buffDiv = document.getElementById('buff-display');
-    let buffTexts = [];
-    if (game.buffs.frenzyTime > 0) {
-        buffTexts.push(`🔥 FRENZY x5 (${Math.ceil(game.buffs.frenzyTime)}s)`);
-    }
-    if (game.buffs.clickFrenzyTime > 0) {
-        buffTexts.push(`⚡ CLICK FRENZY x777 (${Math.ceil(game.buffs.clickFrenzyTime)}s)`);
-    }
-    if (game.buffs.gardenCpS > 1 || game.buffs.gardenClick > 1) {
-        buffTexts.push(`🧪 MATRIX BUFF`);
-    }
+    const buffTexts = [];
+    if (game.buffs.frenzyTime > 0) buffTexts.push(`🔥 FRENZY x5 (${Math.ceil(game.buffs.frenzyTime)}s)`);
+    if (game.buffs.clickFrenzyTime > 0) buffTexts.push(`⚡ CLICK FRENZY x777 (${Math.ceil(game.buffs.clickFrenzyTime)}s)`);
+    if (game.buffs.gardenCpS > 1 || game.buffs.gardenClick > 1) buffTexts.push(`🧪 MATRIX BUFF`);
 
     if (buffTexts.length > 0) {
         buffDiv.classList.remove('hidden');
@@ -833,9 +752,9 @@ function toggleParticles() {
 }
 
 function formatTime(secs) {
-    let h = Math.floor(secs / 3600);
-    let m = Math.floor((secs % 3600) / 60);
-    let s = Math.floor(secs % 60);
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = Math.floor(secs % 60);
     if (h > 0) return `${h}h ${m}m ${s}s`;
     if (m > 0) return `${m}m ${s}s`;
     return `${s}s`;
@@ -872,7 +791,6 @@ function addCenterVisual(id, visual) {
         row.id = `row-${id}`;
         row.className = 'building-row';
 
-        // Cookie Clicker Style Minigame Button directly inside the Bunsen Array row
         if (id === 'bunsen') {
             const mgBtn = document.createElement('button');
             mgBtn.className = 'row-minigame-btn';
@@ -883,12 +801,11 @@ function addCenterVisual(id, visual) {
             };
             row.appendChild(mgBtn);
         }
-
         area.appendChild(row);
     }
 
     if (row.childElementCount < 100) {
-        let item = document.createElement('div');
+        const item = document.createElement('div');
         item.className = 'building-emoji';
         item.innerText = visual;
         item.style.transform = `rotate(${(Math.random() - 0.5) * 30}deg)`;
@@ -901,7 +818,7 @@ function rebuildVisuals() {
     document.getElementById('orbit-container').innerHTML = '';
     document.getElementById('building-display-area').innerHTML = '';
     game.buildings.forEach(b => {
-        let renderCount = Math.min(b.owned, 100);
+        const renderCount = Math.min(b.owned, 100);
         for (let i = 0; i < renderCount; i++) {
             if (b.id === 'pipette') addOrbitVisual(b.visual);
             else addCenterVisual(b.id, b.visual);
@@ -947,7 +864,7 @@ function applySaveData(saved) {
     if (saved.garden) game.garden = saved.garden;
     if (Array.isArray(saved.buildings)) {
         saved.buildings.forEach(sb => {
-            let b = game.buildings.find(x => x.id === sb.id);
+            const b = game.buildings.find(x => x.id === sb.id);
             if (b) b.owned = sb.owned;
         });
     }
@@ -960,14 +877,12 @@ function applySaveData(saved) {
 }
 
 function loadGame(notify = false) {
-    let savedStr = localStorage.getItem('reactionClickerSave');
+    const savedStr = localStorage.getItem('reactionClickerSave');
     if (savedStr) {
         try {
-            let saved = JSON.parse(savedStr);
+            const saved = JSON.parse(savedStr);
             applySaveData(saved);
-            if (notify) {
-                spawnFloatingText('Save Loaded!', window.innerWidth * 0.5 - 50, window.innerHeight * 0.45, false);
-            }
+            if (notify) spawnFloatingText('Save Loaded!', window.innerWidth * 0.5 - 50, window.innerHeight * 0.45, false);
         } catch (e) {
             console.error("Save file corrupted.", e);
         }
@@ -1001,20 +916,15 @@ function wipeSave() {
 setInterval(saveGame, 60000);
 
 // =========================================
-// SPACE CANVAS SETUP
+// SPACE CANVAS & STARTUP
 // =========================================
 const canvas = document.getElementById('space-canvas');
 const ctx = canvas.getContext('2d');
 let stars = [], meteors = [];
-const colors = ['rgba(0, 255, 204, 0.15)', 'rgba(102, 252, 241, 0.15)', 'rgba(255, 140, 0, 0.1)'];
 
 function resizeCanvas() {
     canvas.width = document.getElementById('center-panel').clientWidth;
     canvas.height = document.getElementById('center-panel').clientHeight;
-    initSpace();
-}
-
-function initSpace() {
     stars = [];
     meteors = [];
     for (let i = 0; i < 150; i++) {
@@ -1022,8 +932,7 @@ function initSpace() {
             x: Math.random() * canvas.width,
             y: Math.random() * canvas.height,
             r: Math.random() * 1.5,
-            alpha: Math.random(),
-            color: colors[Math.floor(Math.random() * colors.length)]
+            alpha: Math.random()
         });
     }
 }
@@ -1063,33 +972,13 @@ function drawSpace() {
 }
 window.addEventListener('resize', resizeCanvas);
 
-// =========================================
-// INITIALIZATION & GAME LOOP
-// =========================================
+// Boot Sequence
 initUpgrades();
+startGameLoop();
 loadGame(false);
 renderStore();
 renderUpgrades();
 updateUI();
 queueIsotope();
-setTimeout(() => { resizeCanvas(); drawSpace(); }, 100);
-
-setInterval(() => {
-    let now = Date.now();
-    let delta = (now - lastTick) / 1000;
-    lastTick = now;
-    game.playtime += delta;
-
-    // Decrement active buff timers smoothly
-    if (game.buffs.frenzyTime > 0) {
-        game.buffs.frenzyTime = Math.max(0, game.buffs.frenzyTime - delta);
-    }
-    if (game.buffs.clickFrenzyTime > 0) {
-        game.buffs.clickFrenzyTime = Math.max(0, game.buffs.clickFrenzyTime - delta);
-    }
-
-    let tickYield = getTotalCpS() * delta;
-    game.moles += tickYield;
-    game.totalMolesEarned += tickYield;
-    updateUI();
-}, 100);
+resizeCanvas();
+drawSpace();
