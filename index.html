@@ -14,7 +14,7 @@
         <!-- LEFT COLUMN -->
         <div id="left-panel" class="panel">
             <div id="lab-title-container" onclick="renameLab()" title="Click to rename laboratory">
-                <span id="lab-title">My Laboratory</span> ✏️
+                <span id="lab-title">My Laboratory</span>
             </div>
             <div id="moles-display"><span id="moles-count">0</span> Moles</div>
             <div id="cps-display"><span id="cps-count">0.0</span> Moles / sec</div>
@@ -40,7 +40,7 @@
                 <button onclick="spawnGoldenIsotope()" class="top-btn" style="background: rgba(255, 140, 0, 0.25); border-color: #ff8c00; color: #ffd700;">✨ Spawn Isotope</button>
             </div>
             
-            <!-- Horizontal Building Display (Bunsen row houses the Reaction Matrix button) -->
+            <!-- Horizontal Building Display (Bunsen row houses the Reaction Lab button) -->
             <div id="building-display-area"></div>
 
             <canvas id="space-canvas"></canvas>
@@ -122,7 +122,8 @@
                 <div class="overlay-section">
                     <h3>Active Multipliers</h3>
                     <div class="stat-line">Global CpS Multiplier: <span id="stat-global-mult">1.00x</span></div>
-                    <div class="stat-line">Click Power Multiplier: <span id="stat-click-mult">1.00x</span></div>
+                    <div class="stat-line">Click CpS Bonus: <span id="stat-click-cps-pct">+0% of CpS</span></div>
+                    <div class="stat-line">Reaction Lab Temp: <span id="stat-lab-temp">300 K (1.00x)</span></div>
                     <div class="stat-line">Isotope Spawn Interval: <span id="stat-iso-interval">5m 0s</span></div>
                 </div>
 
@@ -132,20 +133,31 @@
                 </div>
             </div>
 
-            <!-- Full-Center Bunsen Minigame Overlay -->
+            <!-- Full-Center Bunsen Reaction Lab Overlay -->
             <div id="minigame-menu" class="hidden center-overlay">
                 <div class="overlay-header">
-                    <h2>🔥 Reaction Matrix (Bunsen Array)</h2>
+                    <h2>🔥 Reaction Lab (Bunsen Array)</h2>
                     <button class="close-overlay-btn" onclick="closeAllOverlays()">✕</button>
                 </div>
 
                 <div class="overlay-section" style="text-align: center;">
-                    <p class="overlay-subtext">Select a chemical reaction below, then click an empty chamber in the 3×3 matrix to synthesize it. Mature reactions provide active lab buffs until they decay.</p>
-                    <div id="garden-buffs">Active Matrix Buff: None</div>
+                    <p class="overlay-subtext">Place Ions into the 3×3 Reaction Grid. When compatible Ions surround an empty chamber, they react on the next tick to synthesize a Compound.</p>
+                    
+                    <div class="lab-telemetry">
+                        <span>🌡️ Temp: <strong id="lab-temp-display">300 K</strong></span>
+                        <span>⏱️ Next Tick: <strong id="lab-tick-countdown">3m 0s</strong> (<span id="lab-tick-rate">3m 0s</span>/tick)</span>
+                    </div>
+
+                    <div id="garden-buffs">Active Reaction Lab Buff: None</div>
                     
                     <div class="seed-selector" id="seed-selector"></div>
                     
                     <div class="garden-grid" id="garden-grid"></div>
+                </div>
+
+                <div class="overlay-section">
+                    <h3>Compound Synthesis Guide (<span id="discovered-compound-count">0</span> / 6 Discovered)</h3>
+                    <div id="compound-recipes-list" class="recipe-grid"></div>
                 </div>
             </div>
         </div>
