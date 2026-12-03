@@ -13,7 +13,7 @@
     <div id="game-container">
         <!-- LEFT COLUMN -->
         <div id="left-panel" class="panel">
-            <div id="lab-title-container" onclick="renameLab()">
+            <div id="lab-title-container" onclick="renameLab()" title="Click to rename laboratory">
                 <span id="lab-title">My Laboratory</span> ✏️
             </div>
             <div id="moles-display"><span id="moles-count">0</span> Moles</div>
@@ -22,7 +22,6 @@
             
             <div id="black-hole-wrapper">
                 <div id="orbit-container"></div>
-                <!-- The Black Hole -->
                 <div id="black-hole-container" onpointerdown="clickBlackHole(event)">
                     <div class="event-horizon-glow"></div>
                     <div class="accretion-disk-outer"></div>
@@ -34,56 +33,120 @@
 
         <!-- CENTER COLUMN -->
         <div id="center-panel" class="panel">
-            <!-- Top Middle Area Buttons -->
+            <!-- Top Navigation Bar -->
             <div id="top-middle-bar" class="top-nav">
-                <button onclick="toggleSettings()" class="top-btn">⚙️ Settings</button>
-                <button onclick="toggleStats()" class="top-btn">📊 Stats</button>
-                <button id="minigame-btn" onclick="toggleMinigame()" class="top-btn hidden" style="background:#8a2be2;">🔥 Reaction Matrix</button>
-                <button onclick="spawnGoldenIsotope()" class="top-btn" style="background:#ff8c00;">✨ Spawn Isotope</button>
+                <button id="nav-settings-btn" onclick="toggleSettings()" class="top-btn">⚙️ Settings</button>
+                <button id="nav-stats-btn" onclick="toggleStats()" class="top-btn">📊 Stats</button>
+                <button onclick="spawnGoldenIsotope()" class="top-btn" style="background: rgba(255, 140, 0, 0.25); border-color: #ff8c00; color: #ffd700;">✨ Spawn Isotope</button>
             </div>
             
-            <!-- Horizontal Building Display -->
-            <div id="building-display-area">
-                <!-- Rows injected here -->
-            </div>
+            <!-- Horizontal Building Display (Bunsen row houses the Reaction Matrix button) -->
+            <div id="building-display-area"></div>
 
             <canvas id="space-canvas"></canvas>
 
-            <!-- Settings Menu -->
-            <div id="settings-menu" class="hidden popup-menu">
-                <h3>Settings</h3>
-                <button onclick="saveGame()">💾 Save Game</button>
-                <button onclick="loadGame()">📂 Load Game</button>
-                <button onclick="wipeSave()" style="background:#ff3333;">⚠️ Wipe Save</button>
-                <hr>
-                <button onclick="toggleSettings()">Close</button>
+            <!-- Full-Center Settings Overlay -->
+            <div id="settings-menu" class="hidden center-overlay">
+                <div class="overlay-header">
+                    <h2>⚙️ Laboratory Settings</h2>
+                    <button class="close-overlay-btn" onclick="closeAllOverlays()">✕</button>
+                </div>
+                
+                <div class="overlay-section">
+                    <h3>Save Management</h3>
+                    <p class="overlay-subtext">Your game auto-saves every 60 seconds to your browser.</p>
+                    <div class="settings-btn-grid">
+                        <button class="action-btn" onclick="saveGame()">💾 Save Now</button>
+                        <button class="action-btn" onclick="loadGame(true)">📂 Reload Save</button>
+                        <button class="action-btn" onclick="exportSave()">📋 Export Save Code</button>
+                        <button class="action-btn" onclick="importSave()">📥 Import Save Code</button>
+                    </div>
+                </div>
+
+                <div class="overlay-section">
+                    <h3>Laboratory Preferences</h3>
+                    <div class="setting-row">
+                        <span>Laboratory Name: <strong id="settings-lab-name" style="color:#66fcf1;">My Laboratory</strong></span>
+                        <button class="small-btn" onclick="renameLab()">Rename</button>
+                    </div>
+                    <div class="setting-row">
+                        <span>Background Space Particles</span>
+                        <button id="toggle-particles-btn" class="small-btn" onclick="toggleParticles()">Enabled</button>
+                    </div>
+                </div>
+
+                <div class="overlay-section danger-zone">
+                    <h3>Danger Zone</h3>
+                    <p class="overlay-subtext">Permanently erase all progress, buildings, and upgrades.</p>
+                    <button class="danger-btn" onclick="wipeSave()">⚠️ Wipe Save Data</button>
+                </div>
             </div>
 
-            <!-- Stats Menu -->
-            <div id="stats-menu" class="hidden popup-menu">
-                <h3>Laboratory Statistics</h3>
-                <div class="stat-line">Total Synthesized: <span id="stat-total-moles">0</span></div>
-                <div class="stat-line">Hand-clicked Moles: <span id="stat-clicks-moles">0</span></div>
-                <div class="stat-line">Golden Isotopes Clicked: <span id="stat-isotopes">0</span></div>
-                <div class="stat-line">Playtime: <span id="stat-playtime">0s</span></div>
-                <hr>
-                <div style="font-size: 0.9rem; margin-bottom: 5px;">Upgrades Researched:</div>
-                <div id="purchased-upgrades-container"></div>
-                <button onclick="toggleStats()">Close</button>
+            <!-- Full-Center Statistics Overlay -->
+            <div id="stats-menu" class="hidden center-overlay">
+                <div class="overlay-header">
+                    <h2>📊 Laboratory Statistics</h2>
+                    <button class="close-overlay-btn" onclick="closeAllOverlays()">✕</button>
+                </div>
+
+                <div class="overlay-section">
+                    <h3>General Metrics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Moles in Bank</div>
+                            <div class="stat-value" id="stat-bank-moles">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Synthesized (All Time)</div>
+                            <div class="stat-value" id="stat-total-moles">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Hand-Clicked Moles</div>
+                            <div class="stat-value" id="stat-clicks-moles">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Moles per Click</div>
+                            <div class="stat-value" id="stat-click-power">1</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Golden Isotopes Clicked</div>
+                            <div class="stat-value" id="stat-isotopes">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Lab Run Time</div>
+                            <div class="stat-value" id="stat-playtime">0s</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overlay-section">
+                    <h3>Active Multipliers</h3>
+                    <div class="stat-line">Global CpS Multiplier: <span id="stat-global-mult">1.00x</span></div>
+                    <div class="stat-line">Click Power Multiplier: <span id="stat-click-mult">1.00x</span></div>
+                    <div class="stat-line">Isotope Spawn Interval: <span id="stat-iso-interval">5m 0s</span></div>
+                </div>
+
+                <div class="overlay-section">
+                    <h3>Researched Upgrades (<span id="stat-upgrade-count">0</span> / <span id="stat-upgrade-total">0</span>)</h3>
+                    <div id="purchased-upgrades-container"></div>
+                </div>
             </div>
 
-            <!-- Bunsen Minigame Menu -->
-            <div id="minigame-menu" class="hidden popup-menu minigame-ui">
-                <h3>Reaction Matrix (Bunsen Burners)</h3>
-                <p>Plant chemical precursors. Harvest mature reactions for powerful buffs.</p>
-                <div id="garden-buffs">Matrix Buff: +0% CpS</div>
-                <div class="garden-grid" id="garden-grid">
-                    <!-- 3x3 Grid Injected by JS -->
+            <!-- Full-Center Bunsen Minigame Overlay -->
+            <div id="minigame-menu" class="hidden center-overlay">
+                <div class="overlay-header">
+                    <h2>🔥 Reaction Matrix (Bunsen Array)</h2>
+                    <button class="close-overlay-btn" onclick="closeAllOverlays()">✕</button>
                 </div>
-                <div class="seed-selector" id="seed-selector">
-                    <!-- Seeds injected by JS -->
+
+                <div class="overlay-section" style="text-align: center;">
+                    <p class="overlay-subtext">Select a chemical reaction below, then click an empty chamber in the 3×3 matrix to synthesize it. Mature reactions provide active lab buffs until they decay.</p>
+                    <div id="garden-buffs">Active Matrix Buff: None</div>
+                    
+                    <div class="seed-selector" id="seed-selector"></div>
+                    
+                    <div class="garden-grid" id="garden-grid"></div>
                 </div>
-                <button onclick="toggleMinigame()">Close Matrix</button>
             </div>
         </div>
 
@@ -91,13 +154,12 @@
         <div id="right-panel" class="panel">
             <div id="upgrades-section">
                 <h2>Upgrades</h2>
-                <!-- Upgrades will now populate as a grid of icons here -->
                 <div id="upgrade-container"></div>
             </div>
             
             <div id="store-section">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                    <h2>Synthesizers</h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h2 style="margin: 0;">Synthesizers</h2>
                     <div id="buy-controls">
                         <button id="buy-1" class="buy-btn active" onclick="setBuyMode(1)">1</button>
                         <button id="buy-10" class="buy-btn" onclick="setBuyMode(10)">10</button>
