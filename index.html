@@ -7,10 +7,15 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- Custom Tooltip for Upgrades and Buildings -->
+    <div id="tooltip" class="hidden"></div>
+
     <div id="game-container">
         <!-- LEFT COLUMN -->
         <div id="left-panel" class="panel">
-            <div id="lab-title">My Laboratory</div>
+            <div id="lab-title-container" onclick="renameLab()">
+                <span id="lab-title">My Laboratory</span> ✏️
+            </div>
             <div id="moles-display"><span id="moles-count">0</span> Moles</div>
             <div id="cps-display"><span id="cps-count">0.0</span> Moles / sec</div>
             <div id="buff-display" class="hidden"></div>
@@ -30,10 +35,11 @@
         <!-- CENTER COLUMN -->
         <div id="center-panel" class="panel">
             <!-- Top Middle Area Buttons -->
-            <div id="top-middle-bar" style="position: absolute; top: 10px; z-index: 20; display: flex; gap: 10px; justify-content: center; width: 100%;">
-                <button id="settings-btn" onclick="toggleSettings()" class="top-btn">⚙️ Settings</button>
-                <button id="stats-btn" onclick="toggleStats()" class="top-btn">📊 Stats</button>
-                <button id="spawn-isotope-btn" onclick="spawnGoldenIsotope()" class="top-btn" style="background:#ff8c00;">✨ Spawn Isotope</button>
+            <div id="top-middle-bar" class="top-nav">
+                <button onclick="toggleSettings()" class="top-btn">⚙️ Settings</button>
+                <button onclick="toggleStats()" class="top-btn">📊 Stats</button>
+                <button id="minigame-btn" onclick="toggleMinigame()" class="top-btn hidden" style="background:#8a2be2;">🔥 Reaction Matrix</button>
+                <button onclick="spawnGoldenIsotope()" class="top-btn" style="background:#ff8c00;">✨ Spawn Isotope</button>
             </div>
             
             <!-- Horizontal Building Display -->
@@ -43,21 +49,41 @@
 
             <canvas id="space-canvas"></canvas>
 
-            <!-- Menus -->
+            <!-- Settings Menu -->
             <div id="settings-menu" class="hidden popup-menu">
                 <h3>Settings</h3>
-                <p>Save / Load / Wipe to come.</p>
+                <button onclick="saveGame()">💾 Save Game</button>
+                <button onclick="loadGame()">📂 Load Game</button>
+                <button onclick="wipeSave()" style="background:#ff3333;">⚠️ Wipe Save</button>
+                <hr>
                 <button onclick="toggleSettings()">Close</button>
             </div>
 
+            <!-- Stats Menu -->
             <div id="stats-menu" class="hidden popup-menu">
-                <h3 style="color: #66fcf1; margin-top: 0; margin-bottom: 5px;">Stats & Upgrades</h3>
-                <div id="total-tracker" style="margin-bottom: 15px; font-weight: bold; font-size: 1.1rem;">
-                    Total Synthesized: <br><span id="total-moles-count" style="color: #ff5722; font-size: 1.5rem;">0</span>
-                </div>
-                <div style="color: #fff; font-size: 0.9rem; margin-bottom: 5px;">Unlocked Upgrades:</div>
+                <h3>Laboratory Statistics</h3>
+                <div class="stat-line">Total Synthesized: <span id="stat-total-moles">0</span></div>
+                <div class="stat-line">Hand-clicked Moles: <span id="stat-clicks-moles">0</span></div>
+                <div class="stat-line">Golden Isotopes Clicked: <span id="stat-isotopes">0</span></div>
+                <div class="stat-line">Playtime: <span id="stat-playtime">0s</span></div>
+                <hr>
+                <div style="font-size: 0.9rem; margin-bottom: 5px;">Upgrades Researched:</div>
                 <div id="purchased-upgrades-container"></div>
                 <button onclick="toggleStats()">Close</button>
+            </div>
+
+            <!-- Bunsen Minigame Menu -->
+            <div id="minigame-menu" class="hidden popup-menu minigame-ui">
+                <h3>Reaction Matrix (Bunsen Burners)</h3>
+                <p>Plant chemical precursors. Harvest mature reactions for powerful buffs.</p>
+                <div id="garden-buffs">Matrix Buff: +0% CpS</div>
+                <div class="garden-grid" id="garden-grid">
+                    <!-- 3x3 Grid Injected by JS -->
+                </div>
+                <div class="seed-selector" id="seed-selector">
+                    <!-- Seeds injected by JS -->
+                </div>
+                <button onclick="toggleMinigame()">Close Matrix</button>
             </div>
         </div>
 
